@@ -100,7 +100,7 @@ $$
 
 We can calculate the instantaneous hazard, cumulative hazard, and baseline surviving fraction using the `plotSurvival.coxres()` function. We can get the Kaplan-Meier estimates using the KM option, which returns the uncorrected estimates.
 
-```{r, eval=TRUE, fig.width=7,fig.height=4}
+```{r, eval=TRUE, fig.width=7,fig.height=4, fig.alt = c("Scatter plot showing instantaneous hazard by age. The instantaneous hazard increases with age, from nearly zero to close to 0.1.","Line plot showing cumulative hazard by age. Cumulative hazard starts at 0 and increases to around 2.0 at the highest age. The curve is monotonically increasing.","Line plot showing surviving fraction by age, monotonically decreasing. The surviving fraction starts at 1 and decreases nearly linearly below 0.25.","Line plot showing Kaplan-Meier surviving fraction by age, monotonically decreasing. The line starts at 1 and decreases nearly linearly below 0.25.","Line plot with two curves to compare the risk adjusted and Kaplan-Meier survival curves. Both are monotomically decreasing, but the Kaplan-Meier curve is below the risk-adjusted curve for all ages.")}
 # We can start by obtaining the approximated survival curve data
 plot_options <- list(
   studyid = "UserID",
@@ -200,7 +200,7 @@ $$
 
 We can plot schoenfeld residuals using the `plotSchoenfeld.coxres()` function.
 
-```{r, eval=TRUE, fig.width=7,fig.height=4}
+```{r, eval=TRUE, fig.width=7,fig.height=4, fig.alt = c("Scatter plot of schoenfeld residual in age by survival time. At low survival times the residuals are generally from 0 to 45. By a survival time of 250 more residuals are negative, and as time increases the average and range of residuals narrow to zero.","Scatter plot of scaled schoenfeld residuals in age by survival time. Similar to previous plot, the residuals start very positive and spread out. As time increases the range of residuals drops and the average residual approaches zero.","Scatter plot of schoenfeld residuals in sex by time. Two clusters form, around residual values of 0.75 and -0.25. Each cluster is consistent over the full range of survival times, and does not appear to be time-dependent.","Scatter plot of scaled schoenfeld residuals in sex by survival time. Similar to previous plot, two clusters formed at 2.0 and -2.0. The pattern does not change with time.")}
 plot_options <- list(
   studyid = "UserID", verbose = 2
 )
@@ -271,7 +271,7 @@ $$
 
 We can plot martingale residuals using the `plotMartingale.coxres()` function.
 
-```{r, eval=TRUE, fig.width=7,fig.height=4}
+```{r, eval=TRUE, fig.width=7,fig.height=4, fig.alt = c("Scatter plot of martingale residuals by max age, colored by event status. The rows with events had residuals between 1 and 0, with some as low as -2. The rows without events had residuals between 0 and -1, with some as low as -4. Neither set of residuals appear to change by max age.","Scatter plot of martingale residuals by sex colored by event status, with the same residual ranges as the previous plot. There is no clear pattern in residuals, with the exception of larger magnitude negative residuals in sex equal to 1."," Scatter plot of martingale residuals by survival time colored by event status, with the same residual ranges as the previous plots. Residuals generally decrease with survival time. The event residuals start near a suvival time of 0 and residual 1 and continue linearly to a survival time above 750 with residuals near -2/ The residuals without events start near a survival time of 150 with residuals near 0 and continue linearly to a survival time near 1000 and residuals around -4. The residuals are dependent on time.")}
 # We want to plot results by our two covariates
 plot_options <- list(
   studyid = "UserID", verbose = 2,
@@ -324,7 +324,7 @@ g
 
 `Colossus` also offers scripts that plot the relative risk by covariate value for each covariate in the model, assuming every other covariate is zero. Results for specific covariates can be requested by passing an optional argument, otherwise every covariate used in the risk model is included. Risk at Wald confidence interval boundaries can also be calculated by including a 'boundary' option set to a z-score. In this example, 95 percent confidence intervals are included and plotted. We can plot the risk curves using the `plotRisk.coxres()` function.
 
-```{r, eval=TRUE, fig.width=7,fig.height=4}
+```{r, eval=TRUE, fig.width=7,fig.height=4, fig.alt = c("Scatter plot with vertical errorbars for relative risk by age. At age around 40 the relative risk is near 1 with error bars from 0 to 4. Relative risk increase exponentially, the lower errorbars stay near zero, and the upper error bars increase exponentially. At 80 the central estimate is still under 5, but the upper errorbar is above 15.","Scatter plot with error bars for the relative risk in two levels of sex. The relative risk for sex equals 1 is aroound 0.6 with error bars from slightly above 0.4 to  slightly above 0.8. The relative risk for sex equals 2 is around 0.4 with error bars from 0.2 to 0.7.")}
 plot_options <- list(
   studyid = "UserID",
   verbose = 2, cov_cols = c("age", "sex"), boundary = 1.96
@@ -359,7 +359,7 @@ g
 
 There is a similar option for returning predicted hazard ratio for a set of input data points, or a reference point, called the `RelativeRisk.coxres()` function. This can be used similarly to the `plotRisk()` function by manually defining the points to calculate risk at. This has one significant benefit, it can account for interactions. If a model transforms a column, then it has multiple covariates dependent on a single input column. The `plotRisk.coxres()` function will only calculate the change in risk based on the final calculated covariates independently, while the `RelativeRisk.coxres()` function will properly account for how each value depends on each other.
 
-```{r, eval=TRUE, fig.width=7,fig.height=4}
+```{r, eval=TRUE, fig.width=7,fig.height=4, fig.alt = "Line plot with three curves for different relative estimates. The first two are for the age and age squared effects from the plotrisk function. The third is using the relativerisk function. The x values returned from the plotrisk function are either age or age squared, so the range of values is different. The relativerisk function estimate produces the final estimate."}
 control <- list(ncores = 1)
 a_n <- c(0.01701289, 0.0001, -0.51256478)
 coxres <- CoxRun(Cox(time, status) ~ loglinear(age * age, sex, 0),
@@ -391,7 +391,7 @@ df_off <- df <- data.table(
 res_comb <- RelativeRisk(coxres, df_off)
 
 # The same age values are used for each res_age x value, except the res_age2 is returning age^2
-x_all <- c(res_age$x, res_age$x, df_off$age)
+x_all <- c(res_age$x, sqrt(res_age2$x), df_off$age)
 y_all <- c(res_age$y, res_age2$y, res_comb$Risk)
 method <- c(rep("Linear", nrow(res_age)), rep("Quadratic", nrow(res_age2)), rep("Combined", nrow(df_off)))
 
@@ -400,7 +400,7 @@ comp_plot <- data.table(x = x_all, y = y_all, method = method)
 if (system.file(package = "ggplot2") != "") {
   g <- ggplot(comp_plot, ggplot2::aes(x = .data$x, y = .data$y, group = .data$method, color = .data$method)) +
     geom_line(alpha = 1, linewidth = 1.2) +
-    labs(x = "age", y = "Relative Risk")
+    labs(x = "Age", y = "Relative Risk")
 } else {
   g <- message("ggplot2 wasn't detected. Please install to see the plot")
 }
