@@ -1566,8 +1566,8 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
                         }
                     } else if (Dose_Iden.find(as<string>(tform[jk])) != Dose_Iden.end()) {
                         if (tform[ij] == "loglin") {
-                            Rdd.col(p_ijk) = R.col(0).array() * Tterm_ratio.col(ij_ind).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array();  //  Dose and loglin
-                            RddR.col(p_ijk) =                   Tterm_ratio.col(ij_ind).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array();
+                            Rdd.col(p_ijk) = R.col(0).array() * Tterm_ratio.col(jk_ind).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array();  //  Dose and loglin
+                            RddR.col(p_ijk) =                   Tterm_ratio.col(jk_ind).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array();
                         } else if (tform[ij] == "lin") {
                             Rdd.col(p_ijk) = R.col(0).array() * nonDose_PLIN.array().col(tij).array() * nonDose_LOGLIN.array().col(tij).array() * TTerm_p.array().col(tij).array().pow(-1).array();  // Dose and lin
                             RddR.col(p_ijk) =                   nonDose_PLIN.array().col(tij).array() * nonDose_LOGLIN.array().col(tij).array() * TTerm_p.array().col(tij).array().pow(-1).array();

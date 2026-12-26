@@ -149,3 +149,24 @@ test_that("Constraint Check", {
     expect_equal(e5$LogLik, -229.4815, tolerance = 1e-1)
   }
 })
+
+test_that("Observed standard errors do not depend on subterm order", {
+  set.seed(5)
+  n <- 1000
+  df <- data.frame(t0 = 0, dose = rexp(n, 2), m = rbinom(n, 1, 0.5))
+  time <- rexp(n, 0.02 * (1 + 0.6 * df$dose^2 * exp(0.5 * df$m)))
+  df$t1 <- pmin(time, 30)
+  df$event <- as.integer(time < 30)
+  control <- list("ncores" = 1, "maxiter" = 0)
+
+  m_first <- CoxRun(Cox(t0, t1, event) ~ loglinear(CONST, 0) + loglinear(m, 1) + quadratic(dose, 1) + ME(), df, a_n = c(0, 0.5, 0.6), keep_constant = c(1, 0, 0), control = control, observed_info = TRUE)
+  dose_first <- CoxRun(Cox(t0, t1, event) ~ loglinear(CONST, 0) + quadratic(dose, 1) + loglinear(m, 1) + ME(), df, a_n = c(0, 0.6, 0.5), keep_constant = c(1, 0, 0), control = control, observed_info = TRUE)
+  expect_equal(dose_first$LogLik, m_first$LogLik)
+  expect_equal(dose_first$Standard_Error[c(1, 3, 2)], m_first$Standard_Error)
+
+  a_n <- log(sum(df$event) / sum(df$t1))
+  m_first <- PoisRun(Pois(t1, event) ~ loglinear(CONST, 0) + loglinear(m, 1) + quadratic(dose, 1) + ME(), df, a_n = c(a_n, 0.5, 0.6), control = control, observed_info = TRUE)
+  dose_first <- PoisRun(Pois(t1, event) ~ loglinear(CONST, 0) + quadratic(dose, 1) + loglinear(m, 1) + ME(), df, a_n = c(a_n, 0.6, 0.5), control = control, observed_info = TRUE)
+  expect_equal(dose_first$LogLik, m_first$LogLik)
+  expect_equal(dose_first$Standard_Error[c(1, 3, 2)], m_first$Standard_Error)
+})
