@@ -495,7 +495,7 @@ void Calc_LogLik(List& model_bool, const int& nthreads, const IntegerMatrix& Ris
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -663,7 +663,7 @@ void Calc_LogLik_PO(List& model_bool, const int& nthreads, const IntegerMatrix& 
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -838,7 +838,7 @@ void Calc_LogLik_Basic(List& model_bool, const int& nthreads, const IntegerMatri
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -1005,7 +1005,7 @@ void Calc_LogLik_Linear_ERR(List& model_bool, const StringVector& tform, const i
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -1186,7 +1186,7 @@ void Calc_LogLik_Strata_Linear_ERR(List& model_bool, const StringVector& tform, 
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -1377,7 +1377,7 @@ void Calc_LogLik_Strata(List& model_bool, const int& nthreads, const IntegerMatr
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -1557,7 +1557,7 @@ void Calc_LogLik_Strata_Basic(List& model_bool, const int& nthreads, const Integ
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -1945,7 +1945,7 @@ void Calc_Null_LogLik(const int& nthreads, const IntegerMatrix& RiskFail, const 
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:Ll)
     #endif
     for (int j = 0; j < ntime; j++) {
@@ -2017,7 +2017,7 @@ void Calc_Null_LogLik_Strata(const int& nthreads, const IntegerMatrix& RiskFail,
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:Ll) collapse(2)
     #endif
     for (int s_ij = 0; s_ij < Strata_vals.size(); s_ij++) {
@@ -2268,7 +2268,7 @@ void Calc_Recur_LogLik(List& model_bool, const int& group_num, const IntegerMatr
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     double cond_thres = model_bool["cond_thres"];
     //  we need to get the repeated values for unconditional likelihood calculation
