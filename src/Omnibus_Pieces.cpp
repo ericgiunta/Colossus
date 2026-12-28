@@ -1179,7 +1179,7 @@ void Expected_Inform_Matrix_Cox(const int& nthreads, const IntegerMatrix& RiskFa
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:InMa) collapse(2)
     #endif
     for (int ijk = 0; ijk < reqrdnum*(reqrdnum + 1)/2; ijk++) {  //  performs log-likelihood calculations for every derivative combination and risk group
@@ -1229,7 +1229,7 @@ void Expected_Inform_Matrix_Cox_Strata(const int& nthreads, const IntegerMatrix&
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:InMa) collapse(3)
     #endif
     for (int ijk = 0; ijk < reqrdnum*(reqrdnum + 1)/2; ijk++) {  //  performs log-likelihood calculations for every derivative combination and risk group
@@ -1283,7 +1283,7 @@ void Expected_Inform_Matrix_Cox_CR(const int& nthreads, const IntegerMatrix& Ris
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:InMa) collapse(2)
     #endif
     for (int ijk = 0; ijk < reqrdnum*(reqrdnum + 1)/2; ijk++) {  //  performs log-likelihood calculations for every derivative combination and risk group
@@ -1341,7 +1341,7 @@ void Expected_Inform_Matrix_Cox_Strata_CR(const int& nthreads, const IntegerMatr
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:InMa) collapse(3)
     #endif
     for (int ijk = 0; ijk < reqrdnum*(reqrdnum + 1)/2; ijk++) {  //  performs log-likelihood calculations for every derivative combination and risk group
@@ -1757,7 +1757,7 @@ void Expected_Inform_Matrix_CaseCon(List& model_bool, const int& group_num, cons
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     double cond_thres = model_bool["cond_thres"];
     //  now we can calculate the expected information matrix
