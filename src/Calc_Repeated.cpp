@@ -1035,7 +1035,7 @@ void Calc_LogLik_Linear_ERR(List& model_bool, const StringVector& tform, const i
         #ifdef _OPENMP
         #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:Ll, Lld) collapse(2)
         #endif
-        for (int t_ij = 0; t_ij < reqrdnum; t_ij++) {  //  performs log-likelihood calculations for every derivative combination and risk group
+        for (int t_ij = 0; t_ij < totalnum; t_ij++) {  //  performs log-likelihood calculations for every derivative combination and risk group
             for (int j = 0; j < ntime; j++) {
                 if (KeepConstant[t_ij] == 0) {
                     int ij = t_ij - sum(head(KeepConstant, t_ij));
@@ -1073,7 +1073,7 @@ void Calc_LogLik_Linear_ERR(List& model_bool, const StringVector& tform, const i
         #ifdef _OPENMP
         #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:Ll, Lld, Lldd) collapse(2)
         #endif
-        for (int t_ijk = 0; t_ijk < reqrdnum*(reqrdnum + 1)/2; t_ijk++) {  //  performs log-likelihood calculations for every derivative combination and risk group
+        for (int t_ijk = 0; t_ijk < totalnum*(totalnum + 1)/2; t_ijk++) {  //  performs log-likelihood calculations for every derivative combination and risk group
             for (int j = 0; j < ntime; j++) {
                 int t_ij = 0;
                 int t_jk = t_ijk;

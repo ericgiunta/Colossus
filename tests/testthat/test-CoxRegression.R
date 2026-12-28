@@ -251,3 +251,19 @@ test_that("dose nondose combinations", {
   expect_no_error(CoxRun(Cox(t0, t1, lung) ~ loglin_dose(a, 0) + lin_dose(a, 0) + quad(a, 0) + step_dose(a, 0) + lin_quad_dose(a, 0) + lin_exp_dose(a, 0) + loglinear(b, 0) + linear(b, 0) + plinear(b, 0) + loglinear(b, 1) + linear(b, 1) + plinear(b, 1) + a(), df, a_n = a_n, keep_constant = keep_constant, control = control))
   expect_no_error(CoxRun(Cox(t0, t1, lung) ~ loglin_dose(a, 0) + lin_dose(a, 0) + quad(a, 0) + step_dose(a, 0) + lin_quad_dose(a, 0) + lin_exp_dose(a, 0) + loglinear(b, 0) + linear(b, 0) + plinear(b, 0) + loglinear(b, 1) + linear(b, 1) + plinear(b, 1) + pae(), df, a_n = a_n, keep_constant = keep_constant, control = control))
 })
+
+test_that("Coxph linear ERR with a fixed parameter listed first", {
+  set.seed(1)
+  n <- 1000
+  df <- data.frame(t0 = 0, dose = rexp(n, 2), w = rnorm(n))
+  time <- rexp(n, 0.03 * (1 + 0.8 * df$dose) * exp(0.4 * df$w))
+  df$t1 <- pmin(time, 30)
+  df$event <- as.integer(time < 30)
+  control <- list("ncores" = 1)
+
+  fixed_first <- CoxRun(Cox(t0, t1, event) ~ plinear(dose, 0) + loglinear(w, 0), df, a_n = c(0.8, 0), keep_constant = c(1, 0), control = control)
+  fixed_last <- CoxRun(Cox(t0, t1, event) ~ loglinear(w, 0) + plinear(dose, 0), df, a_n = c(0, 0.8), keep_constant = c(0, 1), control = control)
+  expect_equal(fixed_first$LogLik, fixed_last$LogLik)
+  expect_equal(rev(fixed_first$beta_0), fixed_last$beta_0)
+  expect_equal(rev(fixed_first$Standard_Error), fixed_last$Standard_Error)
+})

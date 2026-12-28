@@ -441,7 +441,7 @@ test_that("check deviation calc, Observed cox", {
   control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, fac, 0) + plinear(rand, 0) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control, observed = TRUE)
   devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
-  expect_equal(devs, c(0.6091269, 0.5356671, 0.7385757, 0.9448081, 0.0, 0.0, 0.7381538, 0.98975), tolerance = 1e-4)
+  expect_equal(devs, c(0.6091269, 0.5356671, 0.7385757, 0.9448081, 0.65416, 0.58072, 0.7381538, 0.98975), tolerance = 1e-4)
 })
 
 test_that("check Linear Constraints", {
