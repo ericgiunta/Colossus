@@ -82,6 +82,93 @@ parse_literal_string <- function(string) {
   string
 }
 
+#' generates rows for different types of coordinate descent
+#'
+#' \code{gen_descent_block} creates the block_descent matrix used for coordinate descent options
+#'
+#' @noRd
+#' @param block_type the type of blocking used, for splitting by terms, sub-terms, individual parameters, etc.
+#' @family Data Cleaning Functions
+#' @return returns the matrix to be used for analysis
+gen_descent_block <- function(block_type, term_n, tform, keep_constant) {
+  block_descent <- matrix(rep(0, length(term_n)), nrow = 1, byrow = TRUE)
+  og_index <- seq_along(tform)
+  if (block_type == "full") {
+    block_descent <- matrix(rep(0, length(term_n)), nrow = 1, byrow = TRUE)
+  } else if (block_type == "term") {
+    # Each row should make a single term free
+    # We have at most max(term_n)+1 terms
+    row_count <- max(term_n) + 1
+    block_descent <- matrix(rep(1, row_count * length(term_n)), nrow = row_count, byrow = TRUE)
+    row_val <- 0
+    for (u_term_n in unique(term_n)) {
+      row_val <- row_val + 1 # iterate
+      new_index <- og_index[(term_n == u_term_n)] # get the column index for the term
+      new_constant <- keep_constant[new_index] # we want to check if the term is already constant
+      if (min(new_constant) == 0) { # atleast one is free
+        block_descent[row_val, new_index] <- 0 # set to free
+      }
+    }
+  } else if (block_type == "subterm") {
+    # Each row should set a single term/subterm pair free
+    # We can find the number of unique combinations
+    row_count <- length(unique(paste(term_n, tform)))
+    block_descent <- matrix(rep(1, row_count * length(term_n)), nrow = row_count, byrow = TRUE)
+    row_val <- 0
+    for (u_tform in unique(tform)) {
+      for (u_term_n in unique(term_n)) {
+        new_index <- og_index[(tform == u_tform) & (term_n == u_term_n)]
+        if (length(new_index) > 0) { # the combination may not exist
+          row_val <- row_val + 1
+          new_constant <- keep_constant[new_index] # we want to check if the term is already constant
+          if (min(new_constant) == 0) { # atleast one is free
+            block_descent[row_val, new_index] <- 0 # set to free
+          }
+        }
+      }
+    }
+  } else if (block_type == "individual") {
+    # Each row should free a single parameter, or grouping for the dose subterm options
+    row_count <- length(term_n)
+    block_descent <- matrix(rep(1, row_count * length(term_n)), nrow = row_count, byrow = TRUE)
+    #
+    a <- tform
+    for (i in seq_along(a)) {
+      new_index <- c(i)
+      if (a[i] %in% c("loglin_top", "lin_slope", "step_slope", "lin_exp_int", "lin_quad_slope")) {
+        # Next value is also used
+        new_index <- c(new_index, i + 1)
+      }
+      if (a[i] %in% c("loglin_slope", "lin_int", "step_int", "lin_exp_int", "lin_quad_int")) {
+        # Previous value is also used
+        new_index <- c(new_index, i - 1)
+      }
+      if (a[i] == "lin_exp_slope") {
+        # Next two values are also used
+        new_index <- c(new_index, i + 1, i + 2)
+      }
+      if (a[i] == "lin_exp_exp_slope") {
+        # Previous two values are also used
+        new_index <- c(new_index, i - 1, i - 2)
+      }
+      new_constant <- keep_constant[new_index] # we want to check if the values are already constant
+      if (min(new_constant) == 0) { # atleast one is free
+        block_descent[i, new_index] <- 0 # set to free
+      }
+    }
+    # Each step with multi-parameter responses will be run multiple times
+    # This will likely help the more complicated values converge easier
+  } else {
+    warning("Warning: invalid descent type was used, defaulting to no blocking.")
+  }
+  # We want to remove any row that is all 1, also removes any rows that were not edited
+  row_removed <- c(apply(block_descent, 1, min)) # gets the minimum of each row
+  block_descent <- matrix(block_descent[(row_removed == 0), ], nrow = nrow(block_descent) - sum(row_removed)) # removes rows, and keeps as a matrix
+  # It might be better if we randomize the order?
+  #
+  block_descent
+}
+
 #' checks the input constraint matrix, to verify that it is valid
 #'
 #' \code{check_constraints} checks the input constraint matrix, applies fixes, and updates the model_control
@@ -341,7 +428,7 @@ Def_Control <- function(control) {
     halfmax = 5, epsilon = 1e-4, ll_epsilon = 1e-4,
     deriv_epsilon = 1e-4, step_max = 1.0,
     change_all = TRUE, thres_step_max = 100.0,
-    ties = "breslow",
+    ties = "breslow", descent = "full",
     ncores = as.numeric(detectCores())
   )
   #
@@ -352,47 +439,10 @@ Def_Control <- function(control) {
   if ((identical(Sys.getenv("TESTTHAT"), "true")) || (identical(Sys.getenv("TESTTHAT_IS_CHECKING"), "true"))) {
     control_def$ncores <- min(c(2, as.numeric(detectCores()))) # reduces cores if testing is running
   }
-  if (!nzchar(Sys.getenv("ColossusOMP"))) {
-    syscheck <- System_Version()
-    OpenMP <- syscheck[["OpenMP Enabled"]]
-    if (!OpenMP) {
-      Sys.setenv(ColossusOMP = "FALSE")
-    } else {
-      Sys.setenv(ColossusOMP = "TRUE")
-      Sys.setenv(ColossusGCC = "TRUE")
-      if (control["verbose"] > 1) {
-        if (!nzchar(system.file(package = "processx"))) {
-          warning("Warning: processx is missing, which is used to check default compiler. Parallelization is disabled by default.")
-        }
-        if (!nzchar(system.file(package = "callr"))) {
-          warning("Warning: callr is missing, which is used to check default compiler. Parallelization is disabled by default.")
-        }
-      }
-      os <- syscheck[["Operating System"]]
-      if (os == "linux") {
-        cpp_compiler <- syscheck[["Default c++"]]
-        if (cpp_compiler != "") {
-          if (cpp_compiler == "package_missing") {
-            # just going to assume it will not work
-            Sys.setenv(ColossusGCC = "FALSE")
-          } else if (cpp_compiler == "gcc") {
-            R_compiler <- syscheck[["R Compiler"]]
-            if (R_compiler != "gcc") {
-              Sys.setenv(ColossusGCC = "FALSE")
-            }
-          } else if (cpp_compiler == "clang") {
-            Sys.setenv(ColossusGCC = "FALSE")
-          }
-        } else {
-          R_compiler <- syscheck[["R Compiler"]]
-          if (R_compiler != "gcc") {
-            Sys.setenv(ColossusGCC = "FALSE")
-          }
-        }
-      }
-    }
-  }
   # nocov end
+  if (!("descent" %in% names(control))) {
+    control["descent"] <- control_def["descent"]
+  }
   if ("verbose" %in% names(control)) {
     control$verbose <- Check_Verbose(control$verbose)
   } else {
@@ -404,12 +454,6 @@ Def_Control <- function(control) {
       warning("Warning: OpenMP not detected, cores set to 1")
     }
     control$ncores <- 1 # nocov
-  } else if ((!nzchar(Sys.getenv("R_COLOSSUS_NOT_CRAN"))) && (Sys.getenv("ColossusGCC") == "FALSE")) {
-    control$ncores <- 1 # nocov
-    if (control["verbose"] > 1) {
-      # In the past, a fedora machine running clang had issues with parallel code. Now linux machine using clang only use 1 core.
-      warning("Warning: linux machine not using gcc, cores set to 1. Set R_COLOSSUS_NOT_CRAN environemnt variable to skip check")
-    }
   }
   # nocov end
   # Take advantage of code to check control values
@@ -1475,6 +1519,23 @@ Joint_Multiple_Events <- function(df, events, name_list, term_n_list = list(), t
       names(temp) <- i
       keep_constant_list <- c(keep_constant_list, temp)
     }
+    fix_alias_list <- list()
+    if (i %in% names(fix_alias_list)) {
+      temp1 <- unlist(fix_alias_list[i], use.names = FALSE)
+      if (length(temp0) != length(temp1)) {
+        stop(
+          "Error: item ", i, " in name_list has ",
+          length(temp0),
+          " items, but same item in fix_alias_list has ",
+          length(temp1),
+          " items. Omit entry in tform_list to set to default of 0 or add missing values"
+        )
+      }
+    } else {
+      temp <- list(rep(0, length(temp0)))
+      names(temp) <- i
+      fix_alias_list <- c(fix_alias_list, temp)
+    }
     if (i %in% names(a_n_list)) {
       temp1 <- unlist(a_n_list[i], use.names = FALSE)
       if (length(temp0) != length(temp1)) {
@@ -1520,6 +1581,7 @@ Joint_Multiple_Events <- function(df, events, name_list, term_n_list = list(), t
   term_n <- NULL
   tform <- NULL
   keep_constant <- NULL
+  fixed_alias <- NULL
   a_n <- NULL
   if ("shared" %in% names(name_list)) {
     names <- c(names, unlist(name_list["shared"], use.names = FALSE))
@@ -1528,6 +1590,7 @@ Joint_Multiple_Events <- function(df, events, name_list, term_n_list = list(), t
     keep_constant <- c(keep_constant, unlist(keep_constant_list["shared"],
       use.names = FALSE
     ))
+    fixed_alias <- c(fixed_alias, unlist(fix_alias_list["shared"], use.names = FALSE))
     a_n <- c(a_n, unlist(a_n_list["shared"], use.names = FALSE))
   }
   for (i in events) {
@@ -1547,10 +1610,11 @@ Joint_Multiple_Events <- function(df, events, name_list, term_n_list = list(), t
       keep_constant <- c(keep_constant, unlist(keep_constant_list[i],
         use.names = FALSE
       ))
+      fixed_alias <- c(fixed_alias, unlist(fix_alias_list[i], use.names = FALSE))
       a_n <- c(a_n, unlist(a_n_list[i], use.names = FALSE))
     }
   }
-  list(df = df0, names = names, term_n = term_n, tform = tform, keep_constant = keep_constant, a_n = a_n)
+  list(df = df0, names = names, term_n = term_n, tform = tform, keep_constant = keep_constant, fixed_alias = fixed_alias, a_n = a_n)
 }
 
 #' Defines Interactions
@@ -2298,6 +2362,12 @@ Interpret_Output <- function(out_list, digits = 3) {
           term_n <- out_list$Parameter_Lists$term_n
           beta_0 <- out_list$beta_0
           keep_constant <- out_list$Parameter_Lists$keep_constant == 1
+          fix_alias <- out_list$model$fix_alias
+          fix_alias <- case_when(
+            fix_alias == 0 ~ "Free",
+            fix_alias == 1 ~ "Fixed",
+            fix_alias == 2 ~ "Aliased"
+          )
           if ("Standard_Error" %in% names(out_list)) {
             stdev <- out_list$Standard_Error
             pval <- 2 * pnorm(-abs(beta_0 / stdev))
@@ -2313,7 +2383,7 @@ Interpret_Output <- function(out_list, digits = 3) {
               Covariate = names,
               Subterm = tforms,
               `Term Number` = term_n,
-              Constant = keep_constant,
+              Constant = fix_alias,
               `Central Estimate` = as.numeric(format(beta_0, digits = digits)),
               `Standard Error` = as.numeric(format(stdev, digits = digits)),
               `95% Confidence Interval` = CI,
@@ -2324,7 +2394,7 @@ Interpret_Output <- function(out_list, digits = 3) {
               Covariate = names,
               Subterm = tforms,
               `Term Number` = term_n,
-              Constant = keep_constant,
+              Constant = fix_alias,
               `Central Estimate` = as.numeric(format(beta_0, digits = digits))
             )
           }
@@ -2344,6 +2414,8 @@ Interpret_Output <- function(out_list, digits = 3) {
         #
         iter_lim <- out_list$control$maxiter
         step_lim <- out_list$control$epsilon
+        desc_opt <- out_list$control$descent
+        desc_block <- out_list$blocks
         #
         freestrata <- out_list$FreeSets
         strata <- out_list$model$strata
@@ -2381,6 +2453,13 @@ Interpret_Output <- function(out_list, digits = 3) {
           message("Model stratified by time at risk")
         } else {
           message("No risk grouping applied")
+        }
+        if (desc_opt == "term") {
+          message("Optimization blocked by term number, into ", nrow(desc_block), " blocks.")
+        } else if (desc_opt == "subterm") {
+          message("Optimization blocked by sub-term in each term, into ", nrow(desc_block), " blocks.")
+        } else if (desc_opt == "individual") {
+          message("Optimization blocked by individual parameter, into ", nrow(desc_block), " blocks.")
         }
         message("|", paste(rep("-", as.integer(options()$width / 2)), collapse = " "), "|")
         message("Deviance: ", round(deviance, digits))
@@ -2429,6 +2508,12 @@ Interpret_Output <- function(out_list, digits = 3) {
           term_n <- out_list$Parameter_Lists$term_n
           beta_0 <- out_list$beta_0
           keep_constant <- out_list$Parameter_Lists$keep_constant == 1
+          fix_alias <- out_list$model$fix_alias
+          fix_alias <- case_when(
+            fix_alias == 0 ~ "Free",
+            fix_alias == 1 ~ "Fixed",
+            fix_alias == 2 ~ "Aliased"
+          )
           if ("Standard_Error" %in% names(out_list)) {
             stdev <- out_list$Standard_Error
             pval <- 2 * pnorm(-abs(beta_0 / stdev))
@@ -2443,7 +2528,7 @@ Interpret_Output <- function(out_list, digits = 3) {
               Covariate = names,
               Subterm = tforms,
               `Term Number` = term_n,
-              Constant = keep_constant,
+              Constant = fix_alias,
               `Central Estimate` = as.numeric(format(beta_0, digits = digits)),
               `Standard Error` = as.numeric(format(stdev, digits = digits)),
               `95% Confidence Interval` = CI,
@@ -2454,7 +2539,7 @@ Interpret_Output <- function(out_list, digits = 3) {
               Covariate = names,
               Subterm = tforms,
               `Term Number` = term_n,
-              Constant = keep_constant,
+              Constant = fix_alias,
               `Central Estimate` = as.numeric(format(beta_0, digits = digits))
             )
           }
@@ -2499,6 +2584,8 @@ Interpret_Output <- function(out_list, digits = 3) {
         #
         iter_lim <- out_list$control$maxiter
         step_lim <- out_list$control$epsilon
+        desc_opt <- out_list$control$descent
+        desc_block <- out_list$blocks
         #
         message("|", paste(rep("-", as.integer(options()$width / 2)), collapse = " "), "|")
         if (is(out_list, "coxres")) {
@@ -2532,6 +2619,13 @@ Interpret_Output <- function(out_list, digits = 3) {
           }
           risk_groups <- out_list$RiskGroups
           message("Risk Groups Used: ", risk_groups)
+          if (desc_opt == "term") {
+            message("Optimization blocked by term number, into ", nrow(desc_block), " blocks.")
+          } else if (desc_opt == "subterm") {
+            message("Optimization blocked by sub-term in each term, into ", nrow(desc_block), " blocks.")
+          } else if (desc_opt == "individual") {
+            message("Optimization blocked by individual parameter, into ", nrow(desc_block), " blocks.")
+          }
           message("|", paste(rep("-", as.integer(options()$width / 2)), collapse = " "), "|")
           message("-2*Log-Likelihood: ", round(-2 * LogLik, digits), ",  AIC: ", round(AIC, digits))
         } else if (is(out_list, "coxresmcml")) {
@@ -2586,6 +2680,13 @@ Interpret_Output <- function(out_list, digits = 3) {
             strata_count <- out_list$strata_count
             message("Note: Regression based on non-zero event strata, ", strata_count$used, " strata and ", row_count$used, " rows.")
           }
+          if (desc_opt == "term") {
+            message("Optimization blocked by term number, into ", nrow(desc_block), " blocks.")
+          } else if (desc_opt == "subterm") {
+            message("Optimization blocked by sub-term in each term, into ", nrow(desc_block), " blocks.")
+          } else if (desc_opt == "individual") {
+            message("Optimization blocked by individual parameter, into ", nrow(desc_block), " blocks.")
+          }
           message("|", paste(rep("-", as.integer(options()$width / 2)), collapse = " "), "|")
           message("-2*Log-Likelihood: ", round(-2 * LogLik, digits), ",  Deviance: ", round(deviation, digits), ",  AIC: ", round(AIC, digits), ",  BIC: ", round(BIC, digits))
         } else if (is(out_list, "poisresmcml")) {
@@ -2601,44 +2702,6 @@ Interpret_Output <- function(out_list, digits = 3) {
           if (all(strata != "NONE")) {
             message("Model stratified by ", paste(shQuote(strata), collapse = ", "))
             message("Strata split into ", strata_level, " distinct levels")
-          }
-          realizations <- out_list$realizations
-          message("Exposure Realizations Used: ", realizations)
-          message("|", paste(rep("-", as.integer(options()$width / 2)), collapse = " "), "|")
-          message("-2*Log-Likelihood: ", round(-2 * LogLik, digits), ",  Deviance: ", round(deviation, digits), ",  AIC: ", round(AIC, digits), ",  BIC: ", round(BIC, digits))
-        } else if (is(out_list, "logitres")) {
-          # logistic model
-          message("\nLogisitic Model Used")
-          trial_col <- out_list$model$trials
-          evt_col <- out_list$model$event
-          message("Trials Column: '", trial_col, "'")
-          message("Event Column: '", evt_col, "'")
-          odds <- out_list$modelcontrol$logit_odds
-          link <- "Unknown"
-          if (odds) {
-            link <- "Odds Ratio"
-          } else {
-            ident <- out_list$modelcontrol$logit_ident
-            if (ident) {
-              link <- "Identity"
-            } else {
-              loglink <- out_list$modelcontrol$logit_loglink
-              if (loglink) {
-                link <- "Complementary Log"
-              } else {
-                probit <- out_list$modelcontrol$logit_probit
-                if (probit) {
-                  link <- "Probability Unit (probit)"
-                }
-              }
-            }
-          }
-          message(link, " Linking Function Used")
-          if ((!null_model) && (min(term_n) != max(term_n))) {
-            message(form_type)
-          }
-          if (all(strata != "NONE")) {
-            message("Model stratified by ", paste(shQuote(strata), collapse = ", "))
           }
           realizations <- out_list$realizations
           message("Exposure Realizations Used: ", realizations)
@@ -2678,6 +2741,51 @@ Interpret_Output <- function(out_list, digits = 3) {
           if (all(strata != "NONE")) {
             message("Model stratified by ", paste(shQuote(strata), collapse = ", "))
           }
+          realizations <- out_list$realizations
+          message("Exposure Realizations Used: ", realizations)
+          message("|", paste(rep("-", as.integer(options()$width / 2)), collapse = " "), "|")
+          message("-2*Log-Likelihood: ", round(-2 * LogLik, digits), ",  Deviance: ", round(deviation, digits), ",  AIC: ", round(AIC, digits), ",  BIC: ", round(BIC, digits))
+        } else if (is(out_list, "logitres")) {
+          # logistic model
+          message("\nLogisitic Model Used")
+          trial_col <- out_list$model$trials
+          evt_col <- out_list$model$event
+          message("Trials Column: '", trial_col, "'")
+          message("Event Column: '", evt_col, "'")
+          odds <- out_list$modelcontrol$logit_odds
+          link <- "Unknown"
+          if (odds) {
+            link <- "Odds Ratio"
+          } else {
+            ident <- out_list$modelcontrol$logit_ident
+            if (ident) {
+              link <- "Identity"
+            } else {
+              loglink <- out_list$modelcontrol$logit_loglink
+              if (loglink) {
+                link <- "Complementary Log"
+              } else {
+                probit <- out_list$modelcontrol$logit_probit
+                if (probit) {
+                  link <- "Probability Unit (probit)"
+                }
+              }
+            }
+          }
+          message(link, " Linking Function Used")
+          if ((!null_model) && (min(term_n) != max(term_n))) {
+            message(form_type)
+          }
+          if (all(strata != "NONE")) {
+            message("Model stratified by ", paste(shQuote(strata), collapse = ", "))
+          }
+          if (desc_opt == "term") {
+            message("Optimization blocked by term number, into ", nrow(desc_block), " blocks.")
+          } else if (desc_opt == "subterm") {
+            message("Optimization blocked by sub-term in each term, into ", nrow(desc_block), " blocks.")
+          } else if (desc_opt == "individual") {
+            message("Optimization blocked by individual parameter, into ", nrow(desc_block), " blocks.")
+          }
           message("|", paste(rep("-", as.integer(options()$width / 2)), collapse = " "), "|")
           message("-2*Log-Likelihood: ", round(-2 * LogLik, digits), ",  Deviance: ", round(deviation, digits), ",  AIC: ", round(AIC, digits), ",  BIC: ", round(BIC, digits))
         } else {
@@ -2687,6 +2795,13 @@ Interpret_Output <- function(out_list, digits = 3) {
           }
           if (all(strata != "NONE")) {
             message("Model stratified by ", paste(shQuote(strata), collapse = ", "))
+          }
+          if (desc_opt == "term") {
+            message("Optimization blocked by term number, into ", nrow(desc_block), " blocks.")
+          } else if (desc_opt == "subterm") {
+            message("Optimization blocked by sub-term in each term, into ", nrow(desc_block), " blocks.")
+          } else if (desc_opt == "individual") {
+            message("Optimization blocked by individual parameter, into ", nrow(desc_block), " blocks.")
           }
           message("|", paste(rep("-", as.integer(options()$width / 2)), collapse = " "), "|")
           message("-2*Log-Likelihood: ", round(-2 * LogLik, digits), ",  AIC: ", round(AIC, digits))

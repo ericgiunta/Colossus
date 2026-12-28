@@ -63,7 +63,7 @@ using Rcpp::head;
 //' @return Updates matrices in place: risk storage matrices
 //' @noRd
 //'
-void Calculate_Sides(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const int& nthreads, const IntegerVector& KeepConstant) {
+void Calculate_Sides(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
      #ifdef _OPENMP
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) shared(RiskPairs, RiskFail, R, Rls1, Lls1)
@@ -129,7 +129,7 @@ void Calculate_Sides(List& model_bool, const IntegerMatrix& RiskFail, const vect
 //' @return Updates matrices in place: risk storage matrices
 //' @noRd
 //'
-void Calculate_Sides_PO(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const VectorXd& cens_weight, const int& nthreads, const IntegerVector& KeepConstant) {
+void Calculate_Sides_PO(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const VectorXd& cens_weight, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     #ifdef _OPENMP
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) shared(RiskPairs, RiskFail, R, Rls1, Lls1, cens_weight)
@@ -201,7 +201,7 @@ void Calculate_Sides_PO(List& model_bool, const IntegerMatrix& RiskFail, const v
 //' @return Updates matrices in place: risk storage matrices
 //' @noRd
 //'
-void Calculate_Sides_CR(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const VectorXd& cens_weight, const int& nthreads, const IntegerVector& KeepConstant) {
+void Calculate_Sides_CR(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const VectorXd& cens_weight, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     #ifdef _OPENMP
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) shared(RiskPairs, RiskFail, R, Rls1, Lls1, cens_weight)
@@ -291,7 +291,7 @@ void Calculate_Sides_CR(List& model_bool, const IntegerMatrix& RiskFail, const v
 //' @return Updates matrices in place: risk storage matrices
 //' @noRd
 //'
-void Calculate_Sides_Strata(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const int& nthreads, NumericVector& Strata_vals, const IntegerVector& KeepConstant) {
+void Calculate_Sides_Strata(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const int& nthreads, NumericVector& Strata_vals, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     #ifdef _OPENMP
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) collapse(2)
@@ -375,7 +375,7 @@ void Calculate_Sides_Strata(List& model_bool, const IntegerMatrix& RiskFail, con
 //' @return Updates matrices in place: risk storage matrices
 //' @noRd
 //'
-void Calculate_Sides_Strata_CR(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const VectorXd& cens_weight, const int& nthreads, NumericVector& Strata_vals, const IntegerVector& KeepConstant) {
+void Calculate_Sides_Strata_CR(List& model_bool, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, MatrixXd& Rls1, MatrixXd& Rls2, MatrixXd& Rls3, MatrixXd& Lls1, MatrixXd& Lls2, MatrixXd& Lls3, const VectorXd& cens_weight, const int& nthreads, NumericVector& Strata_vals, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     #ifdef _OPENMP
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) collapse(2)
@@ -483,7 +483,7 @@ void Calculate_Sides_Strata_CR(List& model_bool, const IntegerMatrix& RiskFail, 
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Calc_LogLik(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, const IntegerVector& KeepConstant) {
+void Calc_LogLik(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     fill(Ll.begin(), Ll.end(), 0.0);
     if (!model_bool["single"]) {
@@ -495,7 +495,7 @@ void Calc_LogLik(List& model_bool, const int& nthreads, const IntegerMatrix& Ris
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -651,7 +651,7 @@ void Calc_LogLik(List& model_bool, const int& nthreads, const IntegerMatrix& Ris
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Calc_LogLik_PO(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, const VectorXd& cens_weight, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, const IntegerVector& KeepConstant) {
+void Calc_LogLik_PO(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, const VectorXd& cens_weight, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     fill(Ll.begin(), Ll.end(), 0.0);
     if (!model_bool["single"]) {
@@ -663,7 +663,7 @@ void Calc_LogLik_PO(List& model_bool, const int& nthreads, const IntegerMatrix& 
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -826,7 +826,7 @@ void Calc_LogLik_PO(List& model_bool, const int& nthreads, const IntegerMatrix& 
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Calc_LogLik_Basic(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, const IntegerVector& KeepConstant) {
+void Calc_LogLik_Basic(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     fill(Ll.begin(), Ll.end(), 0.0);
     if (!model_bool["single"]) {
@@ -838,7 +838,7 @@ void Calc_LogLik_Basic(List& model_bool, const int& nthreads, const IntegerMatri
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -993,7 +993,7 @@ void Calc_LogLik_Basic(List& model_bool, const int& nthreads, const IntegerMatri
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Calc_LogLik_Linear_ERR(List& model_bool, const StringVector& tform, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, const IntegerVector& KeepConstant) {
+void Calc_LogLik_Linear_ERR(List& model_bool, const StringVector& tform, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     fill(Ll.begin(), Ll.end(), 0.0);
     if (!model_bool["single"]) {
@@ -1005,7 +1005,7 @@ void Calc_LogLik_Linear_ERR(List& model_bool, const StringVector& tform, const i
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -1035,7 +1035,7 @@ void Calc_LogLik_Linear_ERR(List& model_bool, const StringVector& tform, const i
         #ifdef _OPENMP
         #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:Ll, Lld) collapse(2)
         #endif
-        for (int t_ij = 0; t_ij < reqrdnum; t_ij++) {  //  performs log-likelihood calculations for every derivative combination and risk group
+        for (int t_ij = 0; t_ij < totalnum; t_ij++) {  //  performs log-likelihood calculations for every derivative combination and risk group
             for (int j = 0; j < ntime; j++) {
                 if (KeepConstant[t_ij] == 0) {
                     int ij = t_ij - sum(head(KeepConstant, t_ij));
@@ -1073,7 +1073,7 @@ void Calc_LogLik_Linear_ERR(List& model_bool, const StringVector& tform, const i
         #ifdef _OPENMP
         #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:Ll, Lld, Lldd) collapse(2)
         #endif
-        for (int t_ijk = 0; t_ijk < reqrdnum*(reqrdnum + 1)/2; t_ijk++) {  //  performs log-likelihood calculations for every derivative combination and risk group
+        for (int t_ijk = 0; t_ijk < totalnum*(totalnum + 1)/2; t_ijk++) {  //  performs log-likelihood calculations for every derivative combination and risk group
             for (int j = 0; j < ntime; j++) {
                 int t_ij = 0;
                 int t_jk = t_ijk;
@@ -1174,7 +1174,7 @@ void Calc_LogLik_Linear_ERR(List& model_bool, const StringVector& tform, const i
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Calc_LogLik_Strata_Linear_ERR(List& model_bool, const StringVector& tform, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, NumericVector& Strata_vals, const IntegerVector& KeepConstant) {
+void Calc_LogLik_Strata_Linear_ERR(List& model_bool, const StringVector& tform, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, NumericVector& Strata_vals, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     fill(Ll.begin(), Ll.end(), 0.0);
     if (!model_bool["single"]) {
@@ -1186,7 +1186,7 @@ void Calc_LogLik_Strata_Linear_ERR(List& model_bool, const StringVector& tform, 
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -1365,7 +1365,7 @@ void Calc_LogLik_Strata_Linear_ERR(List& model_bool, const StringVector& tform, 
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Calc_LogLik_Strata(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, NumericVector& Strata_vals, const IntegerVector& KeepConstant) {
+void Calc_LogLik_Strata(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, NumericVector& Strata_vals, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     fill(Ll.begin(), Ll.end(), 0.0);
     if (!model_bool["single"]) {
@@ -1377,7 +1377,7 @@ void Calc_LogLik_Strata(List& model_bool, const int& nthreads, const IntegerMatr
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -1545,7 +1545,7 @@ void Calc_LogLik_Strata(List& model_bool, const int& nthreads, const IntegerMatr
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Calc_LogLik_Strata_Basic(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, NumericVector& Strata_vals, const IntegerVector& KeepConstant) {
+void Calc_LogLik_Strata_Basic(List& model_bool, const int& nthreads, const IntegerMatrix& RiskFail, const vector<vector<vector<int> > >& RiskPairs_Strata, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& Rls1, const MatrixXd& Rls2, const MatrixXd& Rls3, const MatrixXd& Lls1, const MatrixXd& Lls2, const MatrixXd& Lls3, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const string& ties_method, NumericVector& Strata_vals, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     fill(Ll.begin(), Ll.end(), 0.0);
     if (!model_bool["single"]) {
@@ -1557,7 +1557,7 @@ void Calc_LogLik_Strata_Basic(List& model_bool, const int& nthreads, const Integ
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     if (model_bool["single"]) {
         #ifdef _OPENMP
@@ -1720,7 +1720,7 @@ void Calc_LogLik_Strata_Basic(List& model_bool, const int& nthreads, const Integ
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Poisson_LogLik(List& model_bool, const int& nthreads, const int& totalnum, const Ref<const MatrixXd>& PyrC, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const IntegerVector& KeepConstant) {
+void Poisson_LogLik(List& model_bool, const int& nthreads, const int& totalnum, const Ref<const MatrixXd>& PyrC, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     fill(Ll.begin(), Ll.end(), 0.0);
     if (!model_bool["single"]) {
@@ -1729,8 +1729,15 @@ void Poisson_LogLik(List& model_bool, const int& nthreads, const int& totalnum, 
             fill(Lldd.begin(), Lldd.end(), 0.0);
         }
     }
-    MatrixXd temp = (PyrC.col(1).array() * (PyrC.col(0).array() * R.col(0).array()).array().log()).array() - (PyrC.col(0).array() * R.col(0).array());
-    fill(Ll.begin(), Ll.end(), (temp.array().isFinite()).select(temp, 0).sum());
+    MatrixXd temp = (PyrC.col(1).array() * (PyrC.col(0).array() * R.col(0).array()).array().log()).array() - (PyrC.col(0).array() * R.col(0).array()).array();
+    // 1/2*log(pi) = 0.5723649429247001
+    // theta, S.T. 1/6*ln(theta/30) + 1/2*ln(pi) = 0
+    MatrixXd temp_Ramanujan = (1.0/6.0) * (8.0 * PyrC.col(1).array().pow(3).array() + 4.0 * PyrC.col(1).array().pow(2).array() + PyrC.col(1).array() + (0.967546/30.0) ).array().log().array() + 0.5723649429247001;  // Ramanujan's approximation with theta set to 0.967 and the pi term pre-calculated, right side always used
+    MatrixXd temp_Ramanujan1 = PyrC.col(1).array() * (PyrC.col(1).array().log().array() - 1.0).array();  // Left side, only used for more than 0 events
+    temp_Ramanujan = temp_Ramanujan.array() + (PyrC.col(1).array() > 0.0).select(temp_Ramanujan1, 0.0).array();
+    temp = (temp.array().isFinite()).select(temp, 0);
+    temp = temp.array() - temp_Ramanujan.array();
+    fill(Ll.begin(), Ll.end(), temp.array().sum());
     if (!model_bool["single"]) {
         VectorXd CoL = PyrC.col(1).array() * R.col(0).array().pow(- 1).array();
         if (model_bool["gradient"]) {
@@ -1774,7 +1781,7 @@ void Poisson_LogLik(List& model_bool, const int& nthreads, const int& totalnum, 
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Poisson_LogLik_Strata(List& model_bool, const int& nthreads, const int& totalnum, const vector<vector<int> >& RiskPairs_Strata_Pois, NumericVector& Strata_vals, const Ref<const MatrixXd>& dfs, const Ref<const MatrixXd>& PyrC, VectorXd& s_weights, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const IntegerVector& KeepConstant) {
+void Poisson_LogLik_Strata(List& model_bool, const int& nthreads, const int& totalnum, const vector<vector<int> >& RiskPairs_Strata_Pois, NumericVector& Strata_vals, const Ref<const MatrixXd>& dfs, const Ref<const MatrixXd>& PyrC, VectorXd& s_weights, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     const int mat_col = Strata_vals.size();
     // const int mat_row = dfs.rows();
     int reqrdnum = totalnum - sum(KeepConstant);
@@ -1855,7 +1862,14 @@ void Poisson_LogLik_Strata(List& model_bool, const int& nthreads, const int& tot
     }
     MatrixXd temp(Rd.rows(), Rd.cols());
     temp = (PyrC.col(1).array() * (PyrC.col(0).array() * R.col(0).array()* s_weights.array()).array().log()).array() - (PyrC.col(0).array() * R.col(0).array()* s_weights.array());
-    fill(Ll.begin(), Ll.end(), (temp.array().isFinite()).select(temp, 0).sum());
+    // 1/2*log(pi) = 0.5723649429247001
+    // theta, S.T. 1/6*ln(theta/30) + 1/2*ln(pi) = 0
+    MatrixXd temp_Ramanujan = (1.0/6.0) * (8.0 * PyrC.col(1).array().pow(3).array() + 4.0 * PyrC.col(1).array().pow(2).array() + PyrC.col(1).array() + (0.967546/30.0) ).array().log().array() + 0.5723649429247001;  // Ramanujan's approximation with theta set to 0.967 and the pi term pre-calculated, right side always used
+    MatrixXd temp_Ramanujan1 = PyrC.col(1).array() * (PyrC.col(1).array().log().array() - 1.0).array();  // Left side, only used for more than 0 events
+    temp_Ramanujan = temp_Ramanujan.array() + (PyrC.col(1).array() > 0.0).select(temp_Ramanujan1, 0.0).array();
+    temp = (temp.array().isFinite()).select(temp, 0);
+    temp = temp.array() - temp_Ramanujan.array();
+    fill(Ll.begin(), Ll.end(), temp.array().sum());
     if (!model_bool["single"]) {
         VectorXd CoL = PyrC.col(1).array() * R.col(0).array().pow(- 1).array();
         if (model_bool["gradient"]) {
@@ -1931,7 +1945,7 @@ void Calc_Null_LogLik(const int& nthreads, const IntegerMatrix& RiskFail, const 
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:Ll)
     #endif
     for (int j = 0; j < ntime; j++) {
@@ -2003,7 +2017,7 @@ void Calc_Null_LogLik_Strata(const int& nthreads, const IntegerMatrix& RiskFail,
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(vec_double_plus:Ll) collapse(2)
     #endif
     for (int s_ij = 0; s_ij < Strata_vals.size(); s_ij++) {
@@ -2038,7 +2052,7 @@ void Calc_Null_LogLik_Strata(const int& nthreads, const IntegerMatrix& RiskFail,
 //' @return Updates matrices in place: risk storage matrices
 //' @noRd
 //'
-void Calculate_Recursive(List& model_bool, const int& group_num, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, vector<vector<double> >& Recur_Base, vector<vector<vector<double> > >& Recur_First, vector<vector<vector<double> > >& Recur_Second, const int& nthreads, const IntegerVector& KeepConstant) {
+void Calculate_Recursive(List& model_bool, const int& group_num, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, vector<vector<double> >& Recur_Base, vector<vector<vector<double> > >& Recur_First, vector<vector<vector<double> > >& Recur_Second, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = 1;
     if (!model_bool["null"]) {
         reqrdnum = totalnum - sum(KeepConstant);
@@ -2236,7 +2250,7 @@ void Calculate_Recursive(List& model_bool, const int& group_num, const IntegerMa
 //' @return Updates matrices in place: risk storage matrices
 //' @noRd
 //'
-void Calc_Recur_LogLik(List& model_bool, const int& group_num, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, double& dev, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, vector<vector<double> >& Recur_Base, vector<vector<vector<double> > >& Recur_First, vector<vector<vector<double> > >& Recur_Second, vector<double>& strata_odds, const int& nthreads, const IntegerVector& KeepConstant, vector<int>& strata_cond, vector<double>& LldOdds, vector<double>& LlddOdds, vector<double>& LlddOddsBeta) {
+void Calc_Recur_LogLik(List& model_bool, const int& group_num, const IntegerMatrix& RiskFail, const vector<vector<int> >& RiskPairs, const int& totalnum, const int& ntime, const MatrixXd& R, const MatrixXd& Rd, const MatrixXd& Rdd, const MatrixXd& RdR, const MatrixXd& RddR, double& dev, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, vector<vector<double> >& Recur_Base, vector<vector<vector<double> > >& Recur_First, vector<vector<vector<double> > >& Recur_Second, vector<double>& strata_odds, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent, vector<int>& strata_cond, vector<double>& LldOdds, vector<double>& LlddOdds, vector<double>& LlddOddsBeta) {
     int reqrdnum = 1;
     if (!model_bool["null"]) {
         reqrdnum = totalnum - sum(KeepConstant);
@@ -2254,7 +2268,7 @@ void Calc_Recur_LogLik(List& model_bool, const int& group_num, const IntegerMatr
     #ifdef _OPENMP
     #pragma omp declare reduction(vec_double_plus : vector<double> : \
         transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<double>())) \
-        initializer(omp_priv = omp_orig)
+        initializer(omp_priv = vector<double>(omp_orig.size(), 0.0))
     #endif
     double cond_thres = model_bool["cond_thres"];
     //  we need to get the repeated values for unconditional likelihood calculation
@@ -2502,7 +2516,7 @@ void Calc_Recur_LogLik(List& model_bool, const int& group_num, const IntegerMatr
 //' @return Updates matrices in place: Log-likelihood vectors/matrix
 //' @noRd
 //'
-void Calc_LogLik_Logist(List& model_bool, const int& nthreads, const int& totalnum, const Ref<const MatrixXd>& CountEvent, const MatrixXd& P, const MatrixXd& Pnot, const MatrixXd& Pd, const MatrixXd& Pdd, const MatrixXd& PdP, const MatrixXd& PnotdP, const MatrixXd& PddP, const MatrixXd& PnotddP, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const IntegerVector& KeepConstant) {
+void Calc_LogLik_Logist(List& model_bool, const int& nthreads, const int& totalnum, const Ref<const MatrixXd>& CountEvent, const MatrixXd& P, const MatrixXd& Pnot, const MatrixXd& Pd, const MatrixXd& Pdd, const MatrixXd& PdP, const MatrixXd& PnotdP, const MatrixXd& PddP, const MatrixXd& PnotddP, vector<double>& Ll, vector<double>& Lld, vector<double>& Lldd, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     int reqrdnum = totalnum - sum(KeepConstant);
     fill(Ll.begin(), Ll.end(), 0.0);
     if (!model_bool["single"]) {

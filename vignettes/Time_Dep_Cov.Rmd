@@ -32,7 +32,7 @@ For Cox Proportional Hazards regression, the model is generally assumed to be in
 
 The simplest type of time-dependent covariate is an interaction term between time and another covariate. Suppose we have a row in a dataset with a factor covariate "group" and some arbitrary endpoints to the time interval. `Colossus` starts by using a user-provided function to calculate the value of the time-dependent covariate at the endpoints. We assume that the value of "group" is constant over the interval and time is changing linearly. `Colossus` calculates the value of the time-dependent covariate over intervals by linearly interpolating between the values at the endpoints. This process assumes that the interaction is linear or the interval is small enough for the interaction to be approximately linear.
 
-```{r, fig.cap='Linear Interpolated Function'}
+```{r, fig.alt='Line and scatter plot showing covariate value by age in days. Three set points at at x = (1,2,3) and y = (2,5,10). The points are connected by two lines. A solid line showing the linear interpolation and a dashed line showing the true quadratic curve. The interpolation is slightly higher than the true values.'}
 if (system.file(package = "ggplot2") != "") {
   dft <- data.table(x = c(1, 2, 3), y = c(2, 5, 10))
   g <- ggplot2::ggplot(dft, ggplot2::aes(x = .data$x, y = .data$y)) +
@@ -73,7 +73,7 @@ The second type of time-dependent covariate changes based on conditional stateme
 
 So the following would be equivalent to "$0g?6g?12g?$"
 
-```{r, fig.cap='Monotonic Step Function Applied'}
+```{r, fig.alt='Line and scatter plot for covariate value by age. The scatter points are at x values of -1, 1, 5, 8, and 13 and y values of 0, 1, 1, 2, and 3. The scatter points are connected by a step function that increases in magnitude in steps of 1 at x values of 0, 6, and 12.'}
 if (system.file(package = "ggplot2") != "") {
   dft <- data.table(x = c(-1, 1, 5, 8, 13), y = c(0, 1, 1, 2, 3))
   g <- ggplot2::ggplot(dft, ggplot2::aes(x = .data$x, y = .data$y)) +
@@ -97,7 +97,7 @@ $$
 
 Meanwhile the following is equivalent to "$0g?6g?12l?$"
 
-```{r, fig.cap='Step Function Applied'}
+```{r, fig.alt='Scatter and line plot of covariate value by age. Similar to the previous plot, the scatter points are connected by a step function. Except now the step function decreases in magnitude too, increasing at x values of 1 and 6, and then decreasing at x equals 13.'}
 if (system.file(package = "ggplot2") != "") {
   dft <- data.table(x = c(-1, 1, 5, 8, 13), y = c(1, 2, 2, 3, 2))
   g <- ggplot2::ggplot(dft, ggplot2::aes(x = .data$x, y = .data$y)) +
@@ -160,7 +160,7 @@ df <- df[, c("time", "status", "sex", "UserID")]
 
 For the first example we will linearly interpolate the product of time and biological sex.
 
-```{r, fig.cap='Linear Interpolation Example'}
+```{r, fig.alt='Line and scatter plot for covariate value by time colored by sex. The scatter points are connected by two colored lines. The line for sex equals 0 is always zero, while the line for sex equal 1 increases linearly from (0,0) to (800,2).'}
 grt_f <- function(df, time_col) {
   (df[, "sex"] * df[, get(time_col)] / 400)[[1]]
 }
@@ -185,7 +185,7 @@ g
 
 For the second example we will use a step functions that increases at 200, 500, and 700 days.
 
-```{r, fig.cap='Monotonic Step Function Example'}
+```{r, fig.alt='Line and scatter plot showing covariate value by time. The scatter points are generated from the function and connected by lines. The value increases monotonically by 1 at a time, increasing at times 200, 500, and 700.'}
 func_form <- c("step?0g?200g?500g?700g?")
 df_new <- gen_time_dep(
   df, t0, t1, event, iscox, dt, c("time_step"), c(),
@@ -205,7 +205,7 @@ g
 
 For the third example we will use a step functions that increases at 200, 400, and 700 days and decreases at 600 and 800 days.
 
-```{r, fig.cap='Step Function Example'}
+```{r, fig.alt='Line and scatter plot similar to the previous plot. Except in this plot the step function decreases as well. It increases at time values of 200, 400 and 700, and also decreases at time values of 600 and 800.'}
 func_form <- c("step?0g?200g?400g?600l?700g?800b?")
 df_new <- gen_time_dep(
   df, t0, t1, event, iscox, dt, c("time_step"), c(),

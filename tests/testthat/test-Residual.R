@@ -8,7 +8,7 @@ test_that("Poisson residual no error", {
   keep_constant <- 0
   a_n <- -0.1
 
-  control <- list("ncores" = 1, "lr" = 0.95, "maxiter" = -1, "halfmax" = 1, "epsilon" = 1e-9, "deriv_epsilon" = 1e-9, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 1.0, "verbose" = 0)
+  control <- list("ncores" = 2, "lr" = 0.95, "maxiter" = -1, "halfmax" = 1, "epsilon" = 1e-9, "deriv_epsilon" = 1e-9, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 1.0, "verbose" = 0)
   formula <- Poisson(a, c) ~ loglinear(d, 0)
   model <- get_form(formula, df)$model
   poisres <- PoisRun(model, df, control = control, a_n = a_n)
@@ -87,7 +87,7 @@ test_that("Logistic residual no error", {
   keep_constant <- 0
   a_n <- -0.35
 
-  control <- list("ncores" = 1, "lr" = 0.95, "maxiter" = -1, "halfmax" = 1, "epsilon" = 1e-9, "deriv_epsilon" = 1e-9, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 1.0, "verbose" = 0)
+  control <- list("ncores" = 2, "lr" = 0.95, "maxiter" = -1, "halfmax" = 1, "epsilon" = 1e-9, "deriv_epsilon" = 1e-9, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 1.0, "verbose" = 0)
   formula <- Logit(a, c) ~ loglinear(d, 0)
   model <- get_form(formula, df)$model
   logitres <- LogisticRun(model, df, control = control, a_n = a_n)
@@ -156,7 +156,7 @@ test_that("Residual warnings", {
   keep_constant <- 0
   a_n <- -0.35
 
-  control <- list("ncores" = 1, "lr" = 0.95, "maxiter" = -1, "halfmax" = 1, "epsilon" = 1e-9, "deriv_epsilon" = 1e-9, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 1.0, "verbose" = 0)
+  control <- list("ncores" = 2, "lr" = 0.95, "maxiter" = -1, "halfmax" = 1, "epsilon" = 1e-9, "deriv_epsilon" = 1e-9, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 1.0, "verbose" = 0)
   formula <- Cox(a, c) ~ loglinear(d, 0)
   model <- get_form(formula, df)$model
   coxres <- CoxRun(model, df, control = control, a_n = a_n)

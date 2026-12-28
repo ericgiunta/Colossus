@@ -10,9 +10,9 @@ test_that("Basic formula and regression passes and fails", {
   model <- logit(a) ~ loglinear(d)
   e <- get_form(model, df)$model
   expect_identical(e$trials, "CONST")
-  expect_no_error(LogisticRun(model, df, ncores = 1))
-  expect_no_error(LogisticRun(model, df, ncores = 1, single = TRUE))
-  expect_no_error(LogisticRun(model, df, ncores = 1, observed_info = TRUE))
+  expect_no_error(LogisticRun(model, df, ncores = 2))
+  expect_no_error(LogisticRun(model, df, ncores = 2, single = TRUE))
+  expect_no_error(LogisticRun(model, df, ncores = 2, observed_info = TRUE))
   expect_error(LogisticRun(model, df, control = "bad"))
 
   df <- data.table(
@@ -32,7 +32,7 @@ test_that("null check", {
     "d" = c(1, 2, 3, 4, 3, 2)
   )
   model <- logit(b, a) ~ null()
-  expect_no_error(LogisticRun(model, df, ncores = 1))
+  expect_no_error(LogisticRun(model, df, ncores = 2))
 })
 
 test_that("constraint check", {
@@ -43,7 +43,7 @@ test_that("constraint check", {
     "e" = c(1, 1, 2, 2, 1, 1)
   )
   model <- logit(b, a) ~ loglinear(d, e)
-  expect_no_error(LogisticRun(model, df, ncores = 1, cons_mat = matrix(c(1, 1), nrow = 1)))
+  expect_no_error(LogisticRun(model, df, ncores = 2, cons_mat = matrix(c(1, 1), nrow = 1)))
 })
 
 test_that("basic regression with link non-fail", {
@@ -65,7 +65,7 @@ test_that("basic regression with link non-fail", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, maxiter = 100, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, maxiter = 100, ncores = 2)
     #
     zz <- file(paste0(tempfile(), "temp.txt"), open = "wt")
     sink(zz)
@@ -122,7 +122,7 @@ test_that("basic regression with link non-fail", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(step_max = 0.1, maxiter = 100, ncores = 1)
+    control <- list(step_max = 0.1, maxiter = 100, ncores = 2)
     #
     #
     model <- logit(status) ~ null()
@@ -143,7 +143,7 @@ test_that("basic regression with link non-fail", {
 test_that("epicure check", {
   df <- fread("sholom.csv", nThread = min(c(detectCores(), 2)), data.table = TRUE)
 
-  control <- list(verbose = 0, ncores = 1)
+  control <- list(verbose = 0, ncores = 2)
   a_n <- 0.4
   model <- logit(n, x) ~ linear(CONST)
   e <- LogisticRun(model, df, control = control, a_n = a_n)

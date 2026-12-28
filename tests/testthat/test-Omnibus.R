@@ -14,7 +14,7 @@ test_that("Coxph basic_single_null match", {
 
   verbose <- FALSE
 
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(-1, -1), "halfmax" = -1, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(-1, -1), "halfmax" = -1, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   model_control <- list("strata" = FALSE, "basic" = FALSE, "single" = FALSE, "null" = FALSE)
   expect_no_error(e0 <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
   if (!isTRUE(as.logical(Sys.getenv("NOT_CRAN", "false")))) {
@@ -116,7 +116,7 @@ test_that("Pois comb_forms", {
   a_n <- c(0.01, 0.1, 0.1, 1.0, 0.1)
   modelform <- "PAE"
 
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 5, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 5, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   strat_col <- "fac"
 
   verbose <- FALSE
@@ -212,7 +212,7 @@ test_that("risk check omnibus plain", {
 
 
   cens_weight <- 0
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(-1, -1), "halfmax" = -2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(-1, -1), "halfmax" = -2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   expect_no_error(coxres <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, 0) + plinear(fac, 0) + linear(dose, 1) + plinear(fac, 1) + loglinear(rand, 1), df, a_n = a_n, control = control))
   verbose <- FALSE
 
@@ -339,14 +339,14 @@ test_that("check deviation calc, expected cox", {
     keep_constant <- c(0, 0, 0)
     keep_constant[i] <- 1
     #
-    control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+    control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
     e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, fac, 0) + loglinear(rand, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control)
     devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
   }
   a_n <- c(0.6465390, 0.4260961, 0.1572781)
   keep_constant <- c(0, 0, 0)
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, fac, 0) + loglinear(rand, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control)
   devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
 
@@ -364,14 +364,14 @@ test_that("check deviation calc, expected cox", {
     keep_constant <- c(0, 0, 0)
     keep_constant[i] <- 1
     #
-    control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+    control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
     e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, fac, 0) + plinear(rand, 0) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control)
     devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
   }
   a_n <- c(0.6428582, 0.4240752, 0.1507817)
   keep_constant <- c(0, 0, 0)
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, fac, 0) + plinear(rand, 0) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control)
   devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
 
@@ -406,14 +406,14 @@ test_that("check deviation calc, Observed cox", {
     keep_constant <- c(0, 0, 0)
     keep_constant[i] <- 1
     #
-    control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+    control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
     e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, fac, 0) + loglinear(rand, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control, observed = TRUE)
     devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
   }
   a_n <- c(0.6465390, 0.4260961, 0.1572781)
   keep_constant <- c(0, 0, 0)
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, fac, 0) + loglinear(rand, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control, observed = TRUE)
   devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
 
@@ -431,17 +431,17 @@ test_that("check deviation calc, Observed cox", {
     keep_constant <- c(0, 0, 0)
     keep_constant[i] <- 1
     #
-    control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+    control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
     e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, fac, 0) + plinear(rand, 0) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control, observed = TRUE)
     devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
   }
   a_n <- c(0.6428582, 0.4240752, 0.1507817)
   keep_constant <- c(0, 0, 0)
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, fac, 0) + plinear(rand, 0) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control, observed = TRUE)
   devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
-  expect_equal(devs, c(0.6091269, 0.5356671, 0.7385757, 0.9448081, 0.0, 0.0, 0.7381538, 0.98975), tolerance = 1e-4)
+  expect_equal(devs, c(0.6091269, 0.5356671, 0.7385757, 0.9448081, 0.65416, 0.58072, 0.7381538, 0.98975), tolerance = 1e-4)
 })
 
 test_that("check Linear Constraints", {
@@ -510,7 +510,7 @@ test_that("check deviation calc, poisson", {
       keep_constant <- c(0, 0, 0)
       keep_constant[i] <- 1
       #
-      control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+      control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
       e <- PoisRun(Pois(pyr, lung) ~ loglinear(dose, fac, 0) + loglinear(rand, 1), df, keep_constant = keep_constant, a_n = a_n, observed_info = inma_type, control = control)
       devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
     }
@@ -526,7 +526,7 @@ test_that("check deviation calc, poisson", {
       keep_constant <- c(0, 0, 0)
       keep_constant[i] <- 1
       #
-      control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+      control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
       e <- PoisRun(Pois(pyr, lung) ~ loglinear(dose, fac, 0) + plinear(rand, 0), df, keep_constant = keep_constant, a_n = a_n, observed_info = inma_type, control = control)
       devs <- c(devs, sum(e$Standard_Error, na.rm = TRUE))
     }
@@ -558,7 +558,7 @@ test_that("Various CoxRegressionOmnibus options", {
   a_n <- c(0.6465390, 0.4260961, 0.1572781)
   keep_constant <- c(0, 0, 0)
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   expect_no_error(CoxRun(Cox(t0, t1, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
   keep_constant <- c(1, 1, 1)
   expect_error(CoxRun(Cox(t0, t1, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
@@ -568,14 +568,14 @@ test_that("Various CoxRegressionOmnibus options", {
   expect_error(CoxRun(Cox(t0, t1, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
   df$lung <- lung_temp
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1, 1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1, 1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   expect_no_error(CoxRun(Cox(t0, t1, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   a_n <- list(c(0.6465390, 0.4260961, 0.1572781), c(0.6465390, 0.4260961, 0.1572781), c(0.6465390, 0.4260961, 0.1572781))
   expect_no_error(CoxRun(Cox(t0, t1, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
   a_n <- c(0.6465390, 0.4260961, 0.1572781)
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow", "guesses" = 10)
+  control <- list("ncores" = 2, "lr" = 0.75, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow", "guesses" = 10)
   expect_no_error(CoxRun(Cox(t0, t1, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
   #
   names <- c("rand", "fac", "dose")
@@ -613,7 +613,7 @@ test_that("Various RunPoissonRegression_Omnibus options", {
   a_n <- c(0.6465390, 0.4260961, 0.1572781)
   keep_constant <- c(0, 0, 0)
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   strat_col <- "fac"
   expect_no_error(PoisRun(Pois(pyr, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
   keep_constant <- c(1, 1, 1)
@@ -624,14 +624,14 @@ test_that("Various RunPoissonRegression_Omnibus options", {
   expect_error(PoisRun(Pois(pyr, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
   df$lung <- lung_temp
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1, 1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1, 1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   expect_no_error(PoisRun(Pois(pyr, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   a_n <- list(c(0.6465390, 0.4260961, 0.1572781), c(0.6465390, 0.4260961, 0.1572781), c(0.6465390, 0.4260961, 0.1572781))
   expect_no_error(PoisRun(Pois(pyr, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
   a_n <- c(0.6465390, 0.4260961, 0.1572781)
   #
-  control <- list("ncores" = 1, "lr" = 0.75, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow", "guesses" = 10)
+  control <- list("ncores" = 2, "lr" = 0.75, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow", "guesses" = 10)
   expect_no_error(PoisRun(Pois(pyr, lung) ~ loglinear(rand, fac, 0) + loglinear(dose, 1) + ME(), df, keep_constant = keep_constant, a_n = a_n, control = control))
   #
   names <- c("rand", "fac", "dose")
@@ -659,7 +659,7 @@ test_that("Pois various_fixes", {
   a_n <- c(0.01, 0.1, 0.1)
   modelform <- "PAE"
 
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 5, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 5, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   strat_col <- "fac"
 
   verbose <- FALSE
@@ -685,7 +685,7 @@ test_that("Modelform equivalent options", {
   keep_constant <- 0
   a_n <- 0.01
 
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 20), "halfmax" = 5, "epsilon" = 1e-8, "deriv_epsilon" = 1e-8, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 20), "halfmax" = 5, "epsilon" = 1e-8, "deriv_epsilon" = 1e-8, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
 
   e0 <- CoxRun(Cox(t0, t1, lung) ~ loglinear(factor(fac), 0) + plinear(dose * dose, 0) + M(), df, a_n = a_n, control = control)
   e1 <- CoxRun(Cox(t0, t1, lung) ~ loglinear(factor(fac), 0) + linear(dose * dose, 1) + ME(), df, a_n = a_n, control = control)

@@ -16,7 +16,7 @@ test_that("check errors", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     model <- CaseCon_Strata_Time(time, status, cell) ~ loglinear(karno50, trt)
@@ -45,7 +45,7 @@ test_that("threshold nonfail", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -97,7 +97,7 @@ test_that("threshold nonfail, single", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -150,7 +150,7 @@ test_that("threshold nonfail, null", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -203,7 +203,7 @@ test_that("threshold nonfail, gradient", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -298,7 +298,7 @@ test_that("information matrix calculations", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -313,8 +313,8 @@ test_that("information matrix calculations", {
     model1_sde <- c(0.01406310, 0.48225112, 0.02048070, 0.39590589, 0.02315678, 0.51141699)
     model2_sdo <- c(0.004699090, 0.137902133, 0.005553661, 0.201869822, 0.005553661, 0.201869822)
     model2_sde <- c(0.004699090, 0.137902133, 0.005553661, 0.201869822, 0.005553661, 0.201869822)
-    model3_sdo <- c(0.00442034, 0.17622447, 0.00555366, 0.16083601, 0.00555366, 0.16083601)
-    model3_sde <- c(0.004250846, 0.148569581, 0.005553660, 0.160832577, 0.005553660, 0.160832577)
+    model3_sdo <- c(0.004699097, 0.114296329, 0.005553660, 0.160836006, 0.005553660, 0.160836006)
+    model3_sde <- c(0.004699102, 0.114298123, 0.005553660, 0.160832577, 0.005553660, 0.160832577)
 
 
     i_index <- 1
@@ -370,7 +370,7 @@ test_that("constraint non-fail, gradient and hessian", {
     a_n <- c(0.1, 0.1)
     cons_mat0 <- matrix(c(1, 1), nrow = 1)
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #

@@ -56,8 +56,11 @@ using Rcpp::head;
 //' @return Updates matrices in place: subterm matrices, Term matrices
 //' @noRd
 //
-void Make_subterms(const int& totalnum, const IntegerVector& term_n, const StringVector&  tform, const IntegerVector& dfc, const int& fir, MatrixXd& T0, MatrixXd& Td0, MatrixXd& Tdd0, MatrixXd& Dose, MatrixXd& nonDose, MatrixXd& TTerm, MatrixXd& nonDose_LIN, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, const  VectorXd& beta_0, const Ref<const MatrixXd>& df0, const double& dint, const double& dslp, const int& nthreads, const IntegerVector& KeepConstant) {
+void Make_subterms(const int& totalnum, const IntegerVector& term_n, const StringVector&  tform, const IntegerVector& dfc, const int& fir, MatrixXd& T0, MatrixXd& Td0, MatrixXd& Tdd0, MatrixXd& Dose, MatrixXd& nonDose, MatrixXd& TTerm, MatrixXd& nonDose_LIN, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, const  VectorXd& beta_0, const Ref<const MatrixXd>& df0, const double& dint, const double& dslp, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     //  Calculates the sub term values
+    // Reset the derivative values
+    Td0 = MatrixXd::Constant(Td0.rows(), Td0.cols(), 0.0);
+    Tdd0 = MatrixXd::Constant(Tdd0.rows(), Tdd0.cols(), 0.0);
     //  reset the subterm counts
     Dose = MatrixXd::Constant(T0.rows(), Dose.cols(), 0.0);  //  matrix of the total dose term values
     nonDose_LIN = MatrixXd::Constant(T0.rows(), Dose.cols(), 0.0);  //  matrix of Linear subterm values
@@ -70,7 +73,7 @@ void Make_subterms(const int& totalnum, const IntegerVector& term_n, const Strin
     #pragma omp declare reduction(eig_mult: MatrixXd: omp_out = omp_out.array() * omp_in.array()) initializer(omp_priv = MatrixXd::Constant(omp_orig.rows(), omp_orig.cols(), 1.0))
     #pragma omp declare reduction(vec_int_plus : vector<int> : \
             transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<int>())) \
-            initializer(omp_priv = omp_orig)
+            initializer(omp_priv = vector<int>(omp_orig.size(), 0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(eig_plus:Dose, nonDose_LIN, nonDose_PLIN) reduction(eig_mult:nonDose_LOGLIN) reduction(vec_int_plus:lin_count, dose_count)
     #endif
     for (int ij = 0; ij < totalnum; ij++) {
@@ -181,7 +184,7 @@ void Make_subterms(const int& totalnum, const IntegerVector& term_n, const Strin
     for (int ij = 0; ij < totalnum; ij++) {
         int df0_c = dfc[ij] - 1;
         int tn = term_n[ij];
-        if (KeepConstant[ij] == 0) {
+        if (KeepConstant[ij] + constant_descent[ij] == 0) {
             int jk = ij - sum(head(KeepConstant, ij));
             if (as<string>(tform[ij]) == "loglin") {
                 T0.col(ij) = nonDose_LOGLIN.col(tn);
@@ -209,7 +212,7 @@ void Make_subterms(const int& totalnum, const IntegerVector& term_n, const Strin
                     Td0.col(jk) = T0.col(ij).array() * df0.col(df0_c).array();
                     Tdd0.col(jk * (jk + 1)/2 + jk) = T0.col(ij).array() * df0.col(df0_c).array().square().array();
                     T0.col(ij) = Dose.col(tn);
-                } else if ((tform[ij - 1] == "loglin_slope") && (KeepConstant[ij - 1] == 1)) {
+                } else if ((tform[ij - 1] == "loglin_slope") && (KeepConstant[ij - 1] +  + constant_descent[ij - 1] == 1)) {
                     T0.col(ij) = beta_0[ij - 1] * (beta_0[ij] * df0.col(df0_c)).array().exp();
                     Td0.col(jk) = T0.col(ij).array() * df0.col(df0_c).array();
                     Tdd0.col(jk * (jk + 1)/2 + jk) = T0.col(ij).array() * df0.col(df0_c).array().square().array();
@@ -218,7 +221,7 @@ void Make_subterms(const int& totalnum, const IntegerVector& term_n, const Strin
                 }
             } else if (as<string>(tform[ij]) == "lin_slope") {
                 int df0_int = dfc[ij+1] - 1;
-                if (KeepConstant[ij + 1] == 0) {
+                if (KeepConstant[ij + 1] +  + constant_descent[ij + 1] == 0) {
                     Td0.col(jk) = (df0.col(df0_int).array() - beta_0[ij + 1]);
                     T0.col(ij)  = (df0.col(df0_int).array() - beta_0[ij + 1]+dint);
                     T0.col(ij + 1) = (df0.col(df0_int).array() - beta_0[ij + 1]-dint);
@@ -241,7 +244,7 @@ void Make_subterms(const int& totalnum, const IntegerVector& term_n, const Strin
                 T0.col(ij) = Dose.col(tn);
             } else if (as<string>(tform[ij]) == "step_slope") {
                 int df0_int = dfc[ij+1] - 1;
-                if (KeepConstant[ij + 1] == 0) {
+                if (KeepConstant[ij + 1] +  + constant_descent[ij + 1] == 0) {
                     Td0.col(jk) = (df0.col(df0_int).array() - beta_0[ij + 1]);
                     T0.col(ij) = (df0.col(df0_int).array() - beta_0[ij + 1]+dint);
                     T0.col(ij + 1) = (df0.col(df0_int).array() - beta_0[ij + 1]-dint);
@@ -532,9 +535,9 @@ void Make_subterms(const int& totalnum, const IntegerVector& term_n, const Strin
         }
         int tij = term_n[ij];
         int tjk = term_n[jk];
-        int df0_ij = dfc[ij] - 1;
+        // int df0_ij = dfc[ij] - 1;
         int df0_jk = dfc[jk] - 1;
-        if (KeepConstant[ij]+KeepConstant[jk] == 0) {
+        if (KeepConstant[ij]+KeepConstant[jk] +  + constant_descent[ij] +  + constant_descent[jk] == 0) {
             int ij_ind = ij - sum(head(KeepConstant, ij));
             int jk_ind = jk - sum(head(KeepConstant, jk));
             if (tij == tjk) {
@@ -557,8 +560,10 @@ void Make_subterms(const int& totalnum, const IntegerVector& term_n, const Strin
 //' @return Updates matrices in place: subterm matrices, Term matrices
 //' @noRd
 //
-void Make_subterms_Gradient(const int& totalnum, const IntegerVector& term_n, const StringVector&  tform, const IntegerVector& dfc, const int& fir, MatrixXd& T0, MatrixXd& Td0, MatrixXd& Dose, MatrixXd& nonDose, MatrixXd& TTerm, MatrixXd& nonDose_LIN, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, const  VectorXd& beta_0, const Ref<const MatrixXd>& df0, const double& dint, const double& dslp, const int& nthreads, const IntegerVector& KeepConstant) {
+void Make_subterms_Gradient(const int& totalnum, const IntegerVector& term_n, const StringVector&  tform, const IntegerVector& dfc, const int& fir, MatrixXd& T0, MatrixXd& Td0, MatrixXd& Dose, MatrixXd& nonDose, MatrixXd& TTerm, MatrixXd& nonDose_LIN, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, const  VectorXd& beta_0, const Ref<const MatrixXd>& df0, const double& dint, const double& dslp, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     //  Calculates the sub term values
+    // Reset the derivative values
+    Td0 = MatrixXd::Constant(Td0.rows(), Td0.cols(), 0.0);
     //  reset the subterm counts
     Dose = MatrixXd::Constant(T0.rows(), Dose.cols(), 0.0);  //  matrix of the total dose term values
     nonDose_LIN = MatrixXd::Constant(T0.rows(), Dose.cols(), 0.0);  //  matrix of Linear subterm values
@@ -571,7 +576,7 @@ void Make_subterms_Gradient(const int& totalnum, const IntegerVector& term_n, co
     #pragma omp declare reduction(eig_mult: MatrixXd: omp_out = omp_out.array() * omp_in.array()) initializer(omp_priv = MatrixXd::Constant(omp_orig.rows(), omp_orig.cols(), 1.0))
     #pragma omp declare reduction(vec_int_plus : vector<int> : \
             transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<int>())) \
-            initializer(omp_priv = omp_orig)
+            initializer(omp_priv = vector<int>(omp_orig.size(), 0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(eig_plus: nonDose_LIN, nonDose_PLIN) reduction(eig_mult:nonDose_LOGLIN) reduction(vec_int_plus:lin_count)
     #endif
     for (int ij = 0; ij < totalnum; ij++) {
@@ -678,7 +683,7 @@ void Make_subterms_Gradient(const int& totalnum, const IntegerVector& term_n, co
     for (int ij = 0; ij < totalnum; ij++) {
         int df0_c = dfc[ij] - 1;
         int tn = term_n[ij];
-        if (KeepConstant[ij] == 0) {
+        if (KeepConstant[ij]  + constant_descent[ij] == 0) {
             int jk = ij - sum(head(KeepConstant, ij));
             if (as<string>(tform[ij]) == "loglin") {
                 T0.col(ij) = nonDose_LOGLIN.col(tn);
@@ -705,7 +710,7 @@ void Make_subterms_Gradient(const int& totalnum, const IntegerVector& term_n, co
                     T0.col(ij) = (beta_0[ij] * df0.col(df0_c)).array().exp();
                     Td0.col(jk) = T0.col(ij).array() * df0.col(df0_c).array();
                     T0.col(ij) = Dose.col(tn);
-                } else if ((tform[ij - 1] == "loglin_slope") && (KeepConstant[ij - 1] == 1)) {
+                } else if ((tform[ij - 1] == "loglin_slope") && (KeepConstant[ij - 1] + constant_descent[ij - 1] == 1)) {
                     T0.col(ij) = beta_0[ij - 1] * (beta_0[ij] * df0.col(df0_c)).array().exp();
                     Td0.col(jk) = T0.col(ij).array() * df0.col(df0_c).array();
                     T0.col(ij) = Dose.col(tn);
@@ -713,7 +718,7 @@ void Make_subterms_Gradient(const int& totalnum, const IntegerVector& term_n, co
                 }
             } else if (as<string>(tform[ij]) == "lin_slope") {
                 int df0_int = dfc[ij+1] - 1;
-                if (KeepConstant[ij + 1] == 0) {
+                if (KeepConstant[ij + 1] + constant_descent[ij + 1] == 0) {
                     Td0.col(jk) = (df0.col(df0_int).array() - beta_0[ij + 1]);
                     T0.col(ij)  = (df0.col(df0_int).array() - beta_0[ij + 1]+dint);
                     T0.col(ij + 1) = (df0.col(df0_int).array() - beta_0[ij + 1]-dint);
@@ -734,7 +739,7 @@ void Make_subterms_Gradient(const int& totalnum, const IntegerVector& term_n, co
                 T0.col(ij) = Dose.col(tn);
             } else if (as<string>(tform[ij]) == "step_slope") {
                 int df0_int = dfc[ij+1] - 1;
-                if (KeepConstant[ij + 1] == 0) {
+                if (KeepConstant[ij + 1] + constant_descent[ij + 1] == 0) {
                     Td0.col(jk) = (df0.col(df0_int).array() - beta_0[ij + 1]);
                     T0.col(ij) = (df0.col(df0_int).array() - beta_0[ij + 1]+dint);
                     T0.col(ij + 1) = (df0.col(df0_int).array() - beta_0[ij + 1]-dint);
@@ -936,7 +941,7 @@ void Make_subterms_Single(const int& totalnum, const IntegerVector& term_n, cons
     #pragma omp declare reduction(eig_mult: MatrixXd: omp_out = omp_out.array() * omp_in.array()) initializer(omp_priv = MatrixXd::Constant(omp_orig.rows(), omp_orig.cols(), 1.0))
     #pragma omp declare reduction(vec_int_plus : vector<int> : \
             transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<int>())) \
-            initializer(omp_priv = omp_orig)
+            initializer(omp_priv = vector<int>(omp_orig.size(), 0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(eig_plus:Dose, nonDose_LIN, nonDose_PLIN) reduction(eig_mult:nonDose_LOGLIN) reduction(vec_int_plus:lin_count, dose_count)
     #endif
     for (int ij = 0; ij < totalnum; ij++) {
@@ -1108,7 +1113,7 @@ void Make_subterms_Basic(const int& totalnum, const IntegerVector& dfc, MatrixXd
 //' @return Updates matrices in place: subterm matrices, Term matrices
 //' @noRd
 //
-void Make_subterms_Linear_ERR(const int& totalnum, const StringVector&  tform, const IntegerVector& dfc, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, const  VectorXd& beta_0, const Ref<const MatrixXd>& df0, const int& nthreads, const IntegerVector& KeepConstant) {
+void Make_subterms_Linear_ERR(const int& totalnum, const StringVector&  tform, const IntegerVector& dfc, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, const  VectorXd& beta_0, const Ref<const MatrixXd>& df0, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
     //  Calculates the sub term values
     //  reset the subterm counts
     const int mat_row = df0.rows();
@@ -1119,7 +1124,7 @@ void Make_subterms_Linear_ERR(const int& totalnum, const StringVector&  tform, c
     #pragma omp declare reduction(eig_mult: MatrixXd: omp_out = omp_out.array() * omp_in.array()) initializer(omp_priv = MatrixXd::Constant(omp_orig.rows(), omp_orig.cols(), 1.0))
     #pragma omp declare reduction(vec_int_plus : vector<int> : \
             transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<int>())) \
-            initializer(omp_priv = omp_orig)
+            initializer(omp_priv = vector<int>(omp_orig.size(), 0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(eig_plus:nonDose_PLIN) reduction(eig_mult:nonDose_LOGLIN)
     #endif
     for (int ij = 0; ij < totalnum; ij++) {
@@ -1143,7 +1148,7 @@ void Make_subterms_Linear_ERR(const int& totalnum, const StringVector&  tform, c
 //' @return Updates matrices in place: Risk, Risk ratios
 //' @noRd
 //
-void Make_Risks(const string& modelform, const StringVector& tform, const IntegerVector& term_n, const int& totalnum, const int& fir, const MatrixXd& T0, const MatrixXd& Td0, const MatrixXd& Tdd0, MatrixXd& Te, MatrixXd& R, MatrixXd& Rd, MatrixXd& Rdd, MatrixXd& Dose, MatrixXd& nonDose, MatrixXd& TTerm, MatrixXd& nonDose_LIN, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, MatrixXd& RdR, MatrixXd& RddR, const int& nthreads, const IntegerVector& KeepConstant, const double gmix_theta, const IntegerVector& gmix_term) {
+void Make_Risks(const string& modelform, const StringVector& tform, const IntegerVector& term_n, const int& totalnum, const int& fir, const MatrixXd& T0, const MatrixXd& Td0, const MatrixXd& Tdd0, MatrixXd& Te, MatrixXd& R, MatrixXd& Rd, MatrixXd& Rdd, MatrixXd& Dose, MatrixXd& nonDose, MatrixXd& TTerm, MatrixXd& nonDose_LIN, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, MatrixXd& RdR, MatrixXd& RddR, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent, const double gmix_theta, const IntegerVector& gmix_term) {
     set<string> Dose_Iden;  //  list of dose subterms
     Dose_Iden.insert("loglin_top");
     Dose_Iden.insert("loglin_slope");
@@ -1159,6 +1164,9 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
     Dose_Iden.insert("lin_exp_exp_slope");
     MatrixXd Tterm_ratio = MatrixXd::Constant(Td0.rows(), Td0.cols(), 1.0);
     int reqrdnum = totalnum - sum(KeepConstant);
+    // Reset the derivative values
+    Rd = MatrixXd::Constant(Rd.rows(), Rd.cols(), 0.0);
+    Rdd = MatrixXd::Constant(Rdd.rows(), Rdd.cols(), 0.0);
     RdR = MatrixXd::Zero(RdR.rows(), reqrdnum);  //  preallocates matrix for Risk to derivative ratios
     RddR = MatrixXd::Zero(RddR.rows(), reqrdnum*(reqrdnum + 1)/2);  //  preallocates matrix for Risk to second derivative ratios
     if (((modelform == "A") || (modelform == "PA") || (modelform == "PAE")) && (TTerm.cols() > 1)) {  //  same process used for all of the additive type models
@@ -1178,7 +1186,7 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
                 }
                 int tij = term_n[ij];
                 int tjk = term_n[jk];
-                if (KeepConstant[ij]+KeepConstant[jk] == 0) {
+                if (KeepConstant[ij]+KeepConstant[jk] + constant_descent[ij] + constant_descent[jk] == 0) {
                     int ij_ind = ij - sum(head(KeepConstant, ij));
                     int jk_ind = jk - sum(head(KeepConstant, jk));
                     int p_ijk = ij_ind*(ij_ind + 1)/2 + jk_ind;
@@ -1260,7 +1268,7 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
                 }
                 int tij = term_n[ij];
                 int tjk = term_n[jk];
-                if (KeepConstant[ij]+KeepConstant[jk] == 0) {
+                if (KeepConstant[ij]+KeepConstant[jk] + constant_descent[ij] + constant_descent[jk] == 0) {
                     int ij_ind = ij - sum(head(KeepConstant, ij));
                     int jk_ind = jk - sum(head(KeepConstant, jk));
                     int p_ijk = ij_ind*(ij_ind + 1)/2 + jk_ind;
@@ -1503,7 +1511,7 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
         #endif
         for (int ij = 0; ij < totalnum; ij++) {
             int tij = term_n[ij];
-            if (KeepConstant[ij] == 0) {
+            if (KeepConstant[ij] + constant_descent[ij] == 0) {
                 int ijk = ij - sum(head(KeepConstant, ij));
                 if (tform[ij] == "loglin") {
                     Tterm_ratio.col(ijk) = TTerm.col(tij).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array();
@@ -1533,7 +1541,7 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
             }
             int tij = term_n[ij];
             int tjk = term_n[jk];
-            if (KeepConstant[ij]+KeepConstant[jk] == 0) {
+            if (KeepConstant[ij]+KeepConstant[jk] + constant_descent[ij] + constant_descent[jk] == 0) {
                 int ij_ind = ij - sum(head(KeepConstant, ij));
                 int jk_ind = jk - sum(head(KeepConstant, jk));
                 int p_ijk = ij_ind*(ij_ind + 1)/2 + jk_ind;
@@ -1558,8 +1566,8 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
                         }
                     } else if (Dose_Iden.find(as<string>(tform[jk])) != Dose_Iden.end()) {
                         if (tform[ij] == "loglin") {
-                            Rdd.col(p_ijk) = R.col(0).array() * Tterm_ratio.col(ij_ind).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array();  //  Dose and loglin
-                            RddR.col(p_ijk) =                   Tterm_ratio.col(ij_ind).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array();
+                            Rdd.col(p_ijk) = R.col(0).array() * Tterm_ratio.col(jk_ind).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array();  //  Dose and loglin
+                            RddR.col(p_ijk) =                   Tterm_ratio.col(jk_ind).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array();
                         } else if (tform[ij] == "lin") {
                             Rdd.col(p_ijk) = R.col(0).array() * nonDose_PLIN.array().col(tij).array() * nonDose_LOGLIN.array().col(tij).array() * TTerm_p.array().col(tij).array().pow(-1).array();  // Dose and lin
                             RddR.col(p_ijk) =                   nonDose_PLIN.array().col(tij).array() * nonDose_LOGLIN.array().col(tij).array() * TTerm_p.array().col(tij).array().pow(-1).array();
@@ -1600,8 +1608,7 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
     } else if (modelform == "GMIX") {
         VectorXd A_vec(TTerm.rows(), 1);
         VectorXd B_vec(TTerm.rows(), 1);
-        MatrixXd TTerm_p = MatrixXd::Zero(TTerm.rows(), TTerm.cols());
-        TTerm_p << TTerm.array();
+        MatrixXd TTerm_p = TTerm;
         for (int ij = 0; ij < TTerm_p.cols(); ij++) {
             if (ij == fir) {
             } else if (gmix_term[ij] == 1) {
@@ -1616,7 +1623,7 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
         #endif
         for (int ij = 0; ij < totalnum; ij++) {
             int tij = term_n[ij];
-            if (KeepConstant[ij] == 0) {
+            if (KeepConstant[ij] + constant_descent[ij] == 0) {
                 int ijk = ij - sum(head(KeepConstant, ij));
                 VectorXd norm_term = TTerm.col(tij).array();
                 // Find the derivative of the term
@@ -1651,7 +1658,7 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
             }
             int tij = term_n[ij];
             int tjk = term_n[jk];
-            if (KeepConstant[ij]+KeepConstant[jk] == 0) {
+            if (KeepConstant[ij]+KeepConstant[jk] + constant_descent[ij] + constant_descent[jk] == 0) {
                 int ij_ind = ij - sum(head(KeepConstant, ij));
                 int jk_ind = jk - sum(head(KeepConstant, jk));
                 int p_ijk = ij_ind*(ij_ind + 1)/2 + jk_ind;
@@ -1779,7 +1786,7 @@ void Make_Risks(const string& modelform, const StringVector& tform, const Intege
 //' @return Updates matrices in place: Risk, Risk ratios
 //' @noRd
 //
-void Make_Risks_Gradient(const string& modelform, const StringVector& tform, const IntegerVector& term_n, const int& totalnum, const int& fir, const MatrixXd& T0, const MatrixXd& Td0, MatrixXd& Te, MatrixXd& R, MatrixXd& Rd, MatrixXd& Dose, MatrixXd& nonDose, MatrixXd& TTerm, MatrixXd& nonDose_LIN, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, MatrixXd& RdR, const int& nthreads, const IntegerVector& KeepConstant, const double gmix_theta, const IntegerVector& gmix_term) {
+void Make_Risks_Gradient(const string& modelform, const StringVector& tform, const IntegerVector& term_n, const int& totalnum, const int& fir, const MatrixXd& T0, const MatrixXd& Td0, MatrixXd& Te, MatrixXd& R, MatrixXd& Rd, MatrixXd& Dose, MatrixXd& nonDose, MatrixXd& TTerm, MatrixXd& nonDose_LIN, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, MatrixXd& RdR, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent, const double gmix_theta, const IntegerVector& gmix_term) {
     set<string> Dose_Iden;  //  list of dose subterms
     Dose_Iden.insert("loglin_top");
     Dose_Iden.insert("loglin_slope");
@@ -1793,6 +1800,10 @@ void Make_Risks_Gradient(const string& modelform, const StringVector& tform, con
     Dose_Iden.insert("lin_exp_slope");
     Dose_Iden.insert("lin_exp_int");
     Dose_Iden.insert("lin_exp_exp_slope");
+    // Reset the derivative values
+    Rd = MatrixXd::Constant(Rd.rows(), Rd.cols(), 0.0);
+    RdR = MatrixXd::Constant(RdR.rows(), RdR.cols(), 0.0);
+    //
     MatrixXd Tterm_ratio = MatrixXd::Constant(Td0.rows(), Td0.cols(), 1.0);
     if (((modelform == "A") || (modelform == "PA") || (modelform == "PAE")) && (TTerm.cols() > 1)) {  //  same process used for all of the additive type models
         Te = TTerm.array().rowwise().sum().array();
@@ -1804,7 +1815,7 @@ void Make_Risks_Gradient(const string& modelform, const StringVector& tform, con
             #endif
             for (int ij = 0; ij < totalnum; ij++) {
                 int tij = term_n[ij];
-                if (KeepConstant[ij] == 0) {
+                if (KeepConstant[ij] + constant_descent[ij] == 0) {
                     int ij_ind = ij - sum(head(KeepConstant, ij));
                     if (tform[ij] == "loglin") {
                         Rd.col(ij_ind) =  TTerm.col(tij).array() * nonDose_LOGLIN.col(tij).array().pow(- 1).array() * Td0.col(ij_ind).array();
@@ -1829,7 +1840,7 @@ void Make_Risks_Gradient(const string& modelform, const StringVector& tform, con
             #endif
             for (int ij = 0; ij < totalnum; ij++) {
                 int tij = term_n[ij];
-                if (KeepConstant[ij]) {
+                if (KeepConstant[ij] + constant_descent[ij] == 0) {
                     int ij_ind = ij - sum(head(KeepConstant, ij));
                     if (tij == fir) {
                         if (Dose_Iden.find(as<string>(tform[ij])) != Dose_Iden.end()) {
@@ -1880,7 +1891,7 @@ void Make_Risks_Gradient(const string& modelform, const StringVector& tform, con
         #endif
         for (int ij = 0; ij < totalnum; ij++) {
             int tij = term_n[ij];
-            if (KeepConstant[ij] == 0) {
+            if (KeepConstant[ij] + constant_descent[ij] == 0) {
                 int ijk = ij - sum(head(KeepConstant, ij));
                 if (tij != fir) {
                     Tterm_ratio.col(ijk) = TTerm.col(tij).array() * TTerm_p.col(tij).array().pow(- 1).array();
@@ -1903,21 +1914,22 @@ void Make_Risks_Gradient(const string& modelform, const StringVector& tform, con
     } else if (modelform == "GMIX") {
         VectorXd A_vec(TTerm.rows(), 1);
         VectorXd B_vec(TTerm.rows(), 1);
+        MatrixXd TTerm_p = TTerm;
         for (int ij = 0; ij < TTerm.cols(); ij++) {
             if (ij == fir) {
             } else if (gmix_term[ij] == 1) {
-                TTerm.col(ij) = TTerm.col(ij).array() + 1;
+                TTerm_p.col(ij) = TTerm.col(ij).array() + 1;
             }
         }
-        A_vec = TTerm.block(0, 1, TTerm.rows(), TTerm.cols() - 1).array().rowwise().prod().array();
-        B_vec = TTerm.rightCols(TTerm.cols() - 1).array().rowwise().sum().array() - TTerm.cols() + 2;
-        R << TTerm.col(0).array() * A_vec.array().pow(gmix_theta).array() * B_vec.array().pow(1-gmix_theta).array();
+        A_vec = TTerm_p.block(0, 1, TTerm_p.rows(), TTerm_p.cols() - 1).array().rowwise().prod().array();
+        B_vec = TTerm_p.rightCols(TTerm_p.cols() - 1).array().rowwise().sum().array() - TTerm_p.cols() + 2;
+        R << TTerm_p.col(0).array() * A_vec.array().pow(gmix_theta).array() * B_vec.array().pow(1-gmix_theta).array();
         #ifdef _OPENMP
         #pragma omp parallel for schedule(dynamic) num_threads(nthreads)
         #endif
         for (int ij = 0; ij < totalnum; ij++) {
             int tij = term_n[ij];
-            if (KeepConstant[ij] == 0) {
+            if (KeepConstant[ij] + constant_descent[ij] == 0) {
                 int ijk = ij - sum(head(KeepConstant, ij));
                 VectorXd norm_term = TTerm.col(tij).array();
                 // Find the derivative of the term
@@ -1932,11 +1944,11 @@ void Make_Risks_Gradient(const string& modelform, const StringVector& tform, con
                 }
                 norm_term = norm_term.array() * Td0.col(ijk).array();
                 if (tij != fir) {
-                    Rd.col(ijk) = R.col(0).array() * norm_term.array() * ((1-gmix_theta) * B_vec.array().pow(- 1).array() + gmix_theta * TTerm.col(tij).array().pow(- 1).array());
-                    RdR.col(ijk) = norm_term.array() * ((1-gmix_theta) * B_vec.array().pow(- 1).array() + gmix_theta * TTerm.col(tij).array().pow(- 1).array());
+                    Rd.col(ijk) = R.col(0).array() * norm_term.array() * ((1-gmix_theta) * B_vec.array().pow(- 1).array() + gmix_theta * TTerm_p.col(tij).array().pow(- 1).array());
+                    RdR.col(ijk) = norm_term.array() * ((1-gmix_theta) * B_vec.array().pow(- 1).array() + gmix_theta * TTerm_p.col(tij).array().pow(- 1).array());
                 } else {
-                    Rd.col(ijk) = R.col(0).array() * norm_term.array() *  TTerm.col(tij).array().pow(- 1).array();
-                    RdR.col(ijk) = norm_term.array() *  TTerm.col(tij).array().pow(- 1).array();
+                    Rd.col(ijk) = R.col(0).array() * norm_term.array() *  TTerm_p.col(tij).array().pow(- 1).array();
+                    RdR.col(ijk) = norm_term.array() *  TTerm_p.col(tij).array().pow(- 1).array();
                 }
             }
         }
@@ -2023,6 +2035,11 @@ void Make_Risks_Single(const string& modelform, const StringVector& tform, const
 //' @noRd
 //
 void Make_Risks_Basic(const int& totalnum, const MatrixXd& T0, MatrixXd& R, MatrixXd& Rd, MatrixXd& Rdd, MatrixXd& RdR, const int& nthreads, const Ref<const MatrixXd>& df0, const IntegerVector& dfc, const IntegerVector& KeepConstant) {
+    // Reset the derivative values
+    Rd = MatrixXd::Constant(Rd.rows(), Rd.cols(), 0.0);
+    Rdd = MatrixXd::Constant(Rdd.rows(), Rdd.cols(), 0.0);
+    RdR = MatrixXd::Constant(RdR.rows(), RdR.cols(), 0.0);
+    //
     R.col(0) = T0.rowwise().prod();
     #ifdef _OPENMP
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads)
@@ -2067,13 +2084,19 @@ void Make_Risks_Basic(const int& totalnum, const MatrixXd& T0, MatrixXd& R, Matr
 //' @return Updates matrices in place: Risk, Risk ratios
 //' @noRd
 //
-void Make_Risks_Linear_ERR(const StringVector& tform, const IntegerVector& dfc, const Ref<const MatrixXd>& df0, const int& totalnum, MatrixXd& R, MatrixXd& Rd, MatrixXd& Rdd, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, MatrixXd& RdR, MatrixXd& RddR, const int& nthreads, const IntegerVector& KeepConstant) {
+void Make_Risks_Linear_ERR(const StringVector& tform, const IntegerVector& dfc, const Ref<const MatrixXd>& df0, const int& totalnum, MatrixXd& R, MatrixXd& Rd, MatrixXd& Rdd, MatrixXd& nonDose_PLIN, MatrixXd& nonDose_LOGLIN, MatrixXd& RdR, MatrixXd& RddR, const int& nthreads, const IntegerVector& KeepConstant, const IntegerVector& constant_descent) {
+    // Reset the derivative values
+    Rd = MatrixXd::Constant(Rd.rows(), Rd.cols(), 0.0);
+    Rdd = MatrixXd::Constant(Rdd.rows(), Rdd.cols(), 0.0);
+    RdR = MatrixXd::Constant(RdR.rows(), RdR.cols(), 0.0);
+    RddR = MatrixXd::Constant(RddR.rows(), RddR.cols(), 0.0);
+    //
     R = nonDose_PLIN.array() * nonDose_LOGLIN.array();
     #ifdef _OPENMP
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads)
     #endif
     for (int ij = 0; ij < totalnum; ij++) {
-        if (KeepConstant[ij] == 0) {
+        if (KeepConstant[ij] + constant_descent[ij] == 0) {
             int df0_c = dfc[ij] - 1;
             int ijk = ij - sum(head(KeepConstant, ij));
             if (tform[ij] == "loglin") {
@@ -2095,7 +2118,7 @@ void Make_Risks_Linear_ERR(const StringVector& tform, const IntegerVector& dfc, 
             ij++;
             jk -= ij;
         }
-        if (KeepConstant[ij]+KeepConstant[jk] == 0) {
+        if (KeepConstant[ij]+KeepConstant[jk] + constant_descent[ij] + constant_descent[jk] == 0) {
             int ij_ind = ij - sum(head(KeepConstant, ij));
             int jk_ind = jk - sum(head(KeepConstant, jk));
             int p_ijk = ij_ind*(ij_ind + 1)/2 + jk_ind;
