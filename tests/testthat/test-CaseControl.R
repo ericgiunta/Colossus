@@ -16,7 +16,7 @@ test_that("check errors", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     model <- CaseCon_Strata_Time(time, status, cell) ~ loglinear(karno50, trt)
@@ -45,7 +45,7 @@ test_that("threshold nonfail", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -97,7 +97,7 @@ test_that("threshold nonfail, single", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -150,7 +150,7 @@ test_that("threshold nonfail, null", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -203,7 +203,7 @@ test_that("threshold nonfail, gradient", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -298,7 +298,7 @@ test_that("information matrix calculations", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -370,7 +370,7 @@ test_that("constraint non-fail, gradient and hessian", {
     a_n <- c(0.1, 0.1)
     cons_mat0 <- matrix(c(1, 1), nrow = 1)
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #

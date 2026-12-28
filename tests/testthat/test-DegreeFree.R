@@ -17,7 +17,7 @@ test_that("Case-Control", {
     a_n <- c(0.1, 0.1)
 
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     #
     i_index <- 1
     #
@@ -76,7 +76,7 @@ test_that("Cox Proportional Hazards", {
   df <- fread(fname, nThread = min(c(detectCores(), 2)), data.table = TRUE, header = TRUE, colClasses = col_types, verbose = FALSE, fill = TRUE)
   keep_constant <- 0
   a_n <- 0.01
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 20, "halfmax" = 5, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 20, "halfmax" = 5, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   e <- CoxRun(Cox_Strata(t0, t1, lung, fac) ~ loglinear(dose, 0) + multiplicative(), df, a_n = a_n, control = control)
   expect_equal(e$AIC, 2 * (length(e$beta_0) - sum(e$model$keep_constant)) - 2 * e$LogLik, tolerance = 1e-3)
   e <- CoxRun(Cox(t0, t1, lung) ~ loglinear(dose, factor(fac), 0) + multiplicative(), df, a_n = a_n, control = control)
@@ -90,7 +90,7 @@ test_that("Cox Proportional Hazards", {
 
 test_that("Logistic", {
   df <- fread("sholom.csv", nThread = min(c(detectCores(), 2)), data.table = TRUE)
-  control <- list(verbose = 0, ncores = 1)
+  control <- list(verbose = 0, ncores = 2)
   a_n <- c(0.12, 0.1, 0.1)
   model <- logit(n, x) ~ linear(CONST, factor(alcohol))
   e <- LogisticRun(model, df, control = control, a_n = a_n)
@@ -108,7 +108,7 @@ test_that("Poisson", {
   df$pyr <- df$t1 - df$t0
   keep_constant <- 0
   a_n <- 0.01
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 20, "halfmax" = 5, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 20, "halfmax" = 5, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   e <- PoisRun(Poisson_Strata(pyr, lung, fac) ~ loglinear(dose, 0), df, control = control, a_n = a_n)
   expect_equal(e$AIC, 2 * (length(e$beta_0) - sum(e$model$keep_constant) + e$strata_levels) - 2 * e$LogLik, tolerance = 1e-3)
   e <- PoisRun(Poisson(pyr, lung) ~ loglinear(dose, factor(fac), 0), df, control = control, a_n = a_n)

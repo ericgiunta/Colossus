@@ -73,7 +73,7 @@ void Make_subterms(const int& totalnum, const IntegerVector& term_n, const Strin
     #pragma omp declare reduction(eig_mult: MatrixXd: omp_out = omp_out.array() * omp_in.array()) initializer(omp_priv = MatrixXd::Constant(omp_orig.rows(), omp_orig.cols(), 1.0))
     #pragma omp declare reduction(vec_int_plus : vector<int> : \
             transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<int>())) \
-            initializer(omp_priv = omp_orig)
+            initializer(omp_priv = vector<int>(omp_orig.size(), 0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(eig_plus:Dose, nonDose_LIN, nonDose_PLIN) reduction(eig_mult:nonDose_LOGLIN) reduction(vec_int_plus:lin_count, dose_count)
     #endif
     for (int ij = 0; ij < totalnum; ij++) {
@@ -576,7 +576,7 @@ void Make_subterms_Gradient(const int& totalnum, const IntegerVector& term_n, co
     #pragma omp declare reduction(eig_mult: MatrixXd: omp_out = omp_out.array() * omp_in.array()) initializer(omp_priv = MatrixXd::Constant(omp_orig.rows(), omp_orig.cols(), 1.0))
     #pragma omp declare reduction(vec_int_plus : vector<int> : \
             transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<int>())) \
-            initializer(omp_priv = omp_orig)
+            initializer(omp_priv = vector<int>(omp_orig.size(), 0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(eig_plus: nonDose_LIN, nonDose_PLIN) reduction(eig_mult:nonDose_LOGLIN) reduction(vec_int_plus:lin_count)
     #endif
     for (int ij = 0; ij < totalnum; ij++) {
@@ -941,7 +941,7 @@ void Make_subterms_Single(const int& totalnum, const IntegerVector& term_n, cons
     #pragma omp declare reduction(eig_mult: MatrixXd: omp_out = omp_out.array() * omp_in.array()) initializer(omp_priv = MatrixXd::Constant(omp_orig.rows(), omp_orig.cols(), 1.0))
     #pragma omp declare reduction(vec_int_plus : vector<int> : \
             transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<int>())) \
-            initializer(omp_priv = omp_orig)
+            initializer(omp_priv = vector<int>(omp_orig.size(), 0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(eig_plus:Dose, nonDose_LIN, nonDose_PLIN) reduction(eig_mult:nonDose_LOGLIN) reduction(vec_int_plus:lin_count, dose_count)
     #endif
     for (int ij = 0; ij < totalnum; ij++) {
@@ -1124,7 +1124,7 @@ void Make_subterms_Linear_ERR(const int& totalnum, const StringVector&  tform, c
     #pragma omp declare reduction(eig_mult: MatrixXd: omp_out = omp_out.array() * omp_in.array()) initializer(omp_priv = MatrixXd::Constant(omp_orig.rows(), omp_orig.cols(), 1.0))
     #pragma omp declare reduction(vec_int_plus : vector<int> : \
             transform(omp_out.begin(), omp_out.end(), omp_in.begin(), omp_out.begin(), plus<int>())) \
-            initializer(omp_priv = omp_orig)
+            initializer(omp_priv = vector<int>(omp_orig.size(), 0))
     #pragma omp parallel for schedule(dynamic) num_threads(nthreads) reduction(eig_plus:nonDose_PLIN) reduction(eig_mult:nonDose_LOGLIN)
     #endif
     for (int ij = 0; ij < totalnum; ij++) {

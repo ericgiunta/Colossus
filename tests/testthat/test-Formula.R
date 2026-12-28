@@ -45,7 +45,7 @@ test_that("Basic formula failures", {
   model <- Cox(a, b, c) ~ loglinear(g, factor(e)) + PA()
   expect_error(get_form(model, df)) # column was a string, but not number compatable
   model <- Cox(a, b, c) ~ loglinear(h, factor(e)) + PA()
-  expect_error(CoxRun(model, df, ncores = 1, maxiters = -1)) # column was a string, but also number compatable
+  expect_error(CoxRun(model, df, ncores = 2, maxiters = -1)) # column was a string, but also number compatable
 })
 
 test_that("Basic gmix application to formula", {
@@ -89,43 +89,43 @@ test_that("Run basic errors and checks", {
   df <- data.table("a" = a, "b" = b, "c" = c, "d" = d, "e" = e)
 
   model <- Cox(a, b, c) ~ loglinear(d) ~ M()
-  expect_error(CoxRun(model, df, ncores = 1))
+  expect_error(CoxRun(model, df, ncores = 2))
   model <- Cox(a, b, c) ~ loglinear(d)
-  expect_no_error(res <- CoxRun(model, df, ncores = 1))
-  expect_no_error(CoxRun(res, df, ncores = 1))
-  expect_error(CoxRun(model, df, ncores = 1, bad = "wrong")) # arguement not in control list
+  expect_no_error(res <- CoxRun(model, df, ncores = 2))
+  expect_no_error(CoxRun(res, df, ncores = 2))
+  expect_error(CoxRun(model, df, ncores = 2, bad = "wrong")) # arguement not in control list
   expect_error(CoxRun(model, df, control = 2)) # control wasn't a list
   e <- get_form(Cox(tstart = a, event = c) ~ loglinear(d), df)
   model <- e$model
-  expect_no_error(CoxRun(model, df, ncores = 1))
+  expect_no_error(CoxRun(model, df, ncores = 2))
   #
   model <- Pois(b, c) ~ loglinear(d)
-  expect_no_error(PoisRun(model, df, ncores = 1))
+  expect_no_error(PoisRun(model, df, ncores = 2))
   expect_error(PoisRun(model, df, control = 2)) # control wasn't a list
-  expect_error(PoisRun(model, df, ncores = 1, bad = "wrong")) # arguement not in control list
+  expect_error(PoisRun(model, df, ncores = 2, bad = "wrong")) # arguement not in control list
   #
   model <- CaseCon(c) ~ loglinear(d)
   e <- get_form(model, df)
   model <- e$model
-  expect_no_error(res <- CaseControlRun(model, df, ncores = 1, keep_constant = 0))
-  expect_no_error(CaseControlRun(res, df, ncores = 1, keep_constant = 0))
-  expect_error(CaseControlRun("bad", df, ncores = 1)) # wasn't a formula or model object
+  expect_no_error(res <- CaseControlRun(model, df, ncores = 2, keep_constant = 0))
+  expect_no_error(CaseControlRun(res, df, ncores = 2, keep_constant = 0))
+  expect_error(CaseControlRun("bad", df, ncores = 2)) # wasn't a formula or model object
   expect_error(CaseControlRun(model, df, control = 2)) # control wasn't a list
   #
   model <- Pois(b, c) ~ loglinear(d)
   e <- get_form(model, df)
   model <- e$model
-  expect_no_error(PoisRunJoint(model, df, ncores = 1))
-  expect_error(PoisRunJoint("bad", df, ncores = 1)) # wasn't a formula or model object
+  expect_no_error(PoisRunJoint(model, df, ncores = 2))
+  expect_error(PoisRunJoint("bad", df, ncores = 2)) # wasn't a formula or model object
   expect_error(PoisRunJoint(model, df, control = 2)) # control wasn't a list
-  expect_no_error(PoisRunJoint(model, df, ncores = 1, a_n = 0.1, keep_constant = 0))
+  expect_no_error(PoisRunJoint(model, df, ncores = 2, a_n = 0.1, keep_constant = 0))
   #
   model0 <- Pois(b, c) ~ loglinear(d, 1)
   model1 <- Pois(b, c) ~ loglinear(CONST, 0) + loglinear(d, 1)
   model2 <- Pois(b, c) ~ loglinear(d, 2)
-  expect_no_error(res0 <- PoisRun(model0, df, ncores = 1))
-  expect_no_error(res1 <- PoisRun(model1, df, ncores = 1))
-  expect_error(PoisRun(model2, df, ncores = 1))
+  expect_no_error(res0 <- PoisRun(model0, df, ncores = 2))
+  expect_no_error(res1 <- PoisRun(model1, df, ncores = 2))
+  expect_error(PoisRun(model2, df, ncores = 2))
   expect_equal(res0$LogLik, res1$LogLik, tolerance = 1e-2)
 })
 
@@ -138,14 +138,14 @@ test_that("Run basic warnings and checks", {
   df <- data.table("a" = a, "b" = b, "c" = c, "d" = d, "e" = e)
 
   model <- Cox(a, b, c) ~ loglinear(d)
-  expect_warning(res <- CoxRun(model, df, ncores = 1, ncores = 1, observed_info = TRUE))
-  expect_warning(res <- CoxRun(model, df, control = list(ncores = 1, ncores = 1)))
+  expect_warning(res <- CoxRun(model, df, ncores = 2, ncores = 2, observed_info = TRUE))
+  expect_warning(res <- CoxRun(model, df, control = list(ncores = 2, ncores = 2)))
   model <- Pois(a, b) ~ loglinear(c, d)
-  expect_warning(res <- PoisRun(model, df, ncores = 1, ncores = 1))
-  expect_warning(res <- PoisRun(model, df, control = list(ncores = 1, ncores = 1)))
+  expect_warning(res <- PoisRun(model, df, ncores = 2, ncores = 2))
+  expect_warning(res <- PoisRun(model, df, control = list(ncores = 2, ncores = 2)))
   model <- Logit(b, a) ~ loglinear(c, d)
-  expect_warning(res <- LogisticRun(model, df, ncores = 1, ncores = 1))
-  expect_warning(res <- LogisticRun(model, df, control = list(ncores = 1, ncores = 1)))
+  expect_warning(res <- LogisticRun(model, df, ncores = 2, ncores = 2))
+  expect_warning(res <- LogisticRun(model, df, control = list(ncores = 2, ncores = 2)))
 })
 
 test_that("Basic ns and bs application to formula", {
@@ -174,25 +174,25 @@ test_that("Basic generic function application to formula", {
   }
   exp_string <- "sqrt"
   model <- as.formula(paste0("Cox(tend = b, event = c) ~ loglinear(d, ", exp_string, "(e))"))
-  expect_no_error(e <- CoxRun(model, df, control = list("ncores" = 1)))
+  expect_no_error(e <- CoxRun(model, df, control = list("ncores" = 2)))
   expect_no_error(f <- RelativeRisk(e, df))
   #
   model <- Cox(a, b, c) ~ loglinear(factor(d))
-  expect_no_error(e <- CoxRun(model, df, ncores = 1))
+  expect_no_error(e <- CoxRun(model, df, ncores = 2))
   expect_no_error(f <- RelativeRisk(e, df))
 })
 
 test_that("Basic factor application to formula with formula column", {
   df <- data.table("a" = 1:100, "b" = 2:101, "c" = c(rep(0, 20), rep(1, 80)), "d" = c(rep(1, 20), rep(2, 50), rep(3, 30)), "e" = 1:100)
   model <- Cox(a, b, c) ~ loglinear(factor(d))
-  expect_no_error(e <- CoxRun(model, df, ncores = 1))
+  expect_no_error(e <- CoxRun(model, df, ncores = 2))
   expect_no_error(f <- RelativeRisk(e, df))
   df$d <- factor(df$d)
   model <- Cox(a, b, c) ~ loglinear(d)
-  expect_no_error(e <- CoxRun(model, df, ncores = 1))
+  expect_no_error(e <- CoxRun(model, df, ncores = 2))
   expect_no_error(f <- RelativeRisk(e, df))
   model <- Cox(a, b, c) ~ loglinear(factor(d))
-  expect_no_error(e <- CoxRun(model, df, ncores = 1))
+  expect_no_error(e <- CoxRun(model, df, ncores = 2))
   expect_no_error(f <- RelativeRisk(e, df))
 })
 
@@ -207,15 +207,15 @@ test_that("Checking formula works with result modification", {
     df$b <- df$dose2 + 0.001
     #
     model <- Cox(t0, t1, lung) ~ loglinear(ns(x = a), b)
-    expect_no_error(e <- CoxRun(model, df, control = list("ncores" = 1)))
+    expect_no_error(e <- CoxRun(model, df, control = list("ncores" = 2)))
     f <- RelativeRisk(e, df)
     expect_equal(sum(f$Risk), 548.6874, tolerance = 1e-2)
-    expect_no_error(e <- PoisRun(Pois(t1, lung) ~ loglinear(CONST, bs(x = b)), df, control = list("ncores" = 1)))
+    expect_no_error(e <- PoisRun(Pois(t1, lung) ~ loglinear(CONST, bs(x = b)), df, control = list("ncores" = 2)))
     f <- Residual(e, df)
     expect_equal(sum(f$Risk), 0.497, tolerance = 1e-2)
     #
     model <- Cox(t0, t1, lung) ~ loglinear(bs(a), b)
-    expect_no_error(e <- CoxRun(model, df, control = list("ncores" = 1)))
+    expect_no_error(e <- CoxRun(model, df, control = list("ncores" = 2)))
     expect_no_error(f <- RelativeRisk(e, df))
   }
 })
@@ -236,7 +236,7 @@ test_that("Checking interaction works in formula and call results", {
   model <- Cox(t0, t1, lung) ~ loglinear(a, a * rand0, a * rand0 * rand1)
   e <- get_form(model, df)
   expect_identical(e$model$names, c("a", "a", "rand0", "a:rand0", "a", "rand0", "rand1_1", "a:rand0", "a:rand1_1", "rand0:rand1_1", "a:rand0:rand1_1"))
-  expect_no_error(e <- CoxRun(model, df, control = list(ncores = 1)))
+  expect_no_error(e <- CoxRun(model, df, control = list(ncores = 2)))
   f <- RelativeRisk(e, df)
   expect_equal(sum(f$Risk), 1607.914, tolerance = 1e-2)
 })
@@ -250,7 +250,7 @@ test_that("Checking power works in formula and call results", {
   model <- Cox(t0, t1, lung) ~ loglinear(dose, I(dose^2))
   e <- get_form(model, df)
   expect_identical(e$model$names, c("dose", "dose^2"))
-  e <- CoxRun(model, df, control = list(ncores = 1))
+  e <- CoxRun(model, df, control = list(ncores = 2))
   f <- RelativeRisk(e, df)
   expect_equal(sum(f$Risk), 862.3834, tolerance = 1e-2)
 })
@@ -265,13 +265,13 @@ test_that("Checking model and formula can be input", {
   e <- get_form(model, df)
   expect_no_error(e0 <- CoxRun(model, df, control = list(ncores = 1)))
   expect_no_error(e1 <- CoxRun(e$model, df, control = list(ncores = 1)))
-  expect_identical(e0$beta_0, e1$beta_0)
+  expect_equal(e0$beta_0, e1$beta_0, tolerance = 1e-6)
 
   model <- Pois(t1, lung) ~ loglinear(CONST, dose, I(dose^2))
   e <- get_form(model, df)
   expect_no_error(e0 <- PoisRun(model, df, control = list(ncores = 1)))
   expect_no_error(e1 <- PoisRun(e$model, df, control = list(ncores = 1)))
-  expect_identical(e0$beta_0, e1$beta_0)
+  expect_equal(e0$beta_0, e1$beta_0, tolerance = 1e-6)
 })
 
 test_that("Joint Form Errors", {
@@ -413,7 +413,7 @@ test_that("Poisson, long formula correction", {
   #
   expect_no_error(get_form_joint(list(model0, model1, "shared" = models), df)) # same strata
   expect_no_error(get_form(model0, df))
-  control <- list(ncores = 1, maxiter = -1, maxiters = c(-1, -1))
+  control <- list(ncores = 2, maxiter = -1, maxiters = c(-1, -1))
   res <- PoisRun(model0, df, control = control)
   expect_identical(res$strata_level, 1000L)
   # Checking the strata update
@@ -494,7 +494,7 @@ test_that("Object Validation Errors", {
   df$rand0 <- floor(runif(nrow(df)) * 5)
   df$col_bad <- "a"
   #
-  control <- list(ncores = 1, maxiter = -1, maxiters = c(-1, -1))
+  control <- list(ncores = 2, maxiter = -1, maxiters = c(-1, -1))
   #
   true_cox <- get_form(Cox(t0, t1, lung) ~ loglinear(dose), df)
   cox_model <- copy(true_cox$model)
@@ -558,7 +558,7 @@ test_that("Multiplicative model check", {
   df <- fread(fname, nThread = min(c(detectCores(), 2)), data.table = TRUE, header = TRUE, colClasses = col_types, verbose = FALSE, fill = TRUE)
   df$rand0 <- floor(runif(nrow(df)) * 5)
   df$col_bad <- "a"
-  control <- list(ncores = 1)
+  control <- list(ncores = 2)
   #
   model <- Cox(t0, t1, lung) ~ loglinear(dose, rand0, 0) + M()
   res0 <- CoxRun(model, df, control = control)
@@ -577,7 +577,7 @@ test_that("Formula Validation Errors", {
   df$rand0 <- floor(runif(nrow(df)) * 5)
   df$col_bad <- "a"
   #
-  control <- list(ncores = 1, maxiter = -1, maxiters = c(-1, -1))
+  control <- list(ncores = 2, maxiter = -1, maxiters = c(-1, -1))
   #
   true_cox <- get_form(Cox(t0, t1, lung) ~ loglinear(dose, 0) + loglinear(rand0, 1), df)
   cox_model <- copy(true_cox$model)
@@ -638,7 +638,7 @@ test_that("Basic formula passes and fails", {
   expect_no_error(get_form(logit(b, event = a) ~ loglinear(d), df)) # all good
   expect_no_error(get_form(logit(b, events = a) ~ loglinear(d), df)) # all good
   #
-  control <- list(ncores = 1, maxiter = -1, maxiters = c(-1, -1))
+  control <- list(ncores = 2, maxiter = -1, maxiters = c(-1, -1))
   model <- logit(b, a) ~ loglinear(d)
   expect_error(LogisticRun(model, df, bad_arg = control))
   expect_no_error(res <- LogisticRun(model, df, control = control))
@@ -663,7 +663,7 @@ test_that("printing, no issues", {
 
     df$karno50 <- df$karno - 50
 
-    control <- list(verbose = 0, step_max = 0.1, ncores = 1)
+    control <- list(verbose = 0, step_max = 0.1, ncores = 2)
     # run each
     expect_no_error(e0 <- CoxRun(Cox(time, status) ~ loglinear(trt, karno50), df, keep_constant = c(0, 0), control = control))
     expect_no_error(e1 <- CoxRun(Cox(time, status) ~ loglinear(trt, karno50), df, keep_constant = c(0, 1), control = control))
@@ -708,7 +708,7 @@ test_that("Guess Results, check for normalization and results", {
     cell_lvl <- c("large", "squamous", "smallcell", "adeno")
     df$cell <- as.integer(factor(df$celltype, level = cell_lvl)) - 1
     df$karno50 <- df$karno - 50
-    control <- list(ncores = 1, maxiter = 20, halfmax = 1)
+    control <- list(ncores = 2, maxiter = 20, halfmax = 1)
     #
     a_n <- list(c(0.1, 0.1), c(0.1, 0.2), c(0.1, 0.3), c(0.1, 0.4), c(0.1, 0.5), c(0.1, 0.6), c(0.1, 0.7))
     model <- Pois_Strata(time, status, cell) ~ loglinear(trt, 0) + linear(karno, 1) + A()

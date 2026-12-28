@@ -439,46 +439,6 @@ Def_Control <- function(control) {
   if ((identical(Sys.getenv("TESTTHAT"), "true")) || (identical(Sys.getenv("TESTTHAT_IS_CHECKING"), "true"))) {
     control_def$ncores <- min(c(2, as.numeric(detectCores()))) # reduces cores if testing is running
   }
-  if (!nzchar(Sys.getenv("ColossusOMP"))) {
-    syscheck <- System_Version()
-    OpenMP <- syscheck[["OpenMP Enabled"]]
-    if (!OpenMP) {
-      Sys.setenv(ColossusOMP = "FALSE")
-    } else {
-      Sys.setenv(ColossusOMP = "TRUE")
-      Sys.setenv(ColossusGCC = "TRUE")
-      if (control["verbose"] > 1) {
-        if (!nzchar(system.file(package = "processx"))) {
-          warning("Warning: processx is missing, which is used to check default compiler. Parallelization is disabled by default.")
-        }
-        if (!nzchar(system.file(package = "callr"))) {
-          warning("Warning: callr is missing, which is used to check default compiler. Parallelization is disabled by default.")
-        }
-      }
-      os <- syscheck[["Operating System"]]
-      if (os == "linux") {
-        cpp_compiler <- syscheck[["Default c++"]]
-        if (cpp_compiler != "") {
-          if (cpp_compiler == "package_missing") {
-            # just going to assume it will not work
-            Sys.setenv(ColossusGCC = "FALSE")
-          } else if (cpp_compiler == "gcc") {
-            R_compiler <- syscheck[["R Compiler"]]
-            if (R_compiler != "gcc") {
-              Sys.setenv(ColossusGCC = "FALSE")
-            }
-          } else if (cpp_compiler == "clang") {
-            Sys.setenv(ColossusGCC = "FALSE")
-          }
-        } else {
-          R_compiler <- syscheck[["R Compiler"]]
-          if (R_compiler != "gcc") {
-            Sys.setenv(ColossusGCC = "FALSE")
-          }
-        }
-      }
-    }
-  }
   # nocov end
   if (!("descent" %in% names(control))) {
     control["descent"] <- control_def["descent"]
@@ -494,12 +454,6 @@ Def_Control <- function(control) {
       warning("Warning: OpenMP not detected, cores set to 1")
     }
     control$ncores <- 1 # nocov
-  } else if ((!nzchar(Sys.getenv("R_COLOSSUS_NOT_CRAN"))) && (Sys.getenv("ColossusGCC") == "FALSE")) {
-    control$ncores <- 1 # nocov
-    if (control["verbose"] > 1) {
-      # In the past, a fedora machine running clang had issues with parallel code. Now linux machine using clang only use 1 core.
-      warning("Warning: linux machine not using gcc, cores set to 1. Set R_COLOSSUS_NOT_CRAN environemnt variable to skip check")
-    }
   }
   # nocov end
   # Take advantage of code to check control values

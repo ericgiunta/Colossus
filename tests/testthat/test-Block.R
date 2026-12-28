@@ -16,7 +16,7 @@ test_that("Basic check and expected value", {
 
     df$karno50 <- df$karno - 50
 
-    control <- list(verbose = 0, step_max = 1.0, ncores = 1, maxiters = c(10, 10))
+    control <- list(verbose = 0, step_max = 1.0, ncores = 2, maxiters = c(10, 10))
     cx_model <- Cox(time, status) ~          loglinear(factor(cell), 0) + linear(karno50, 1) + loglinear(trt, 1) + ME()
     ps_model <- Pois(time, status) ~         loglinear(CONST, factor(cell), 0) + linear(karno50, 1) + loglinear(trt, 1) + ME()
     lo_model <- Logit(CONST, status) ~       loglinear(CONST, factor(cell), 0) + linear(karno50, 1) + loglinear(trt, 1) + ME()
@@ -60,11 +60,11 @@ test_that("dose subterm checks", {
     df$karno50 <- df$karno - 50
 
     cx_model <- Cox(time, status) ~ loglinear(karno50, 0) + loglinear - dose(trt, 1) + linear - dose(trt, 1) + quad - dose(trt, 1) + step - dose(trt, 1) + linear - quadratic - dose(trt, 1) + linear - exponential - dose(trt, 1) + ME()
-    control <- list(verbose = 2, step_max = 1.0, ncores = 1, maxiters = c(1, 1))
+    control <- list(verbose = 2, step_max = 1.0, ncores = 2, maxiters = c(1, 1))
     expect_warning(e0 <- CoxRun(cx_model, df, control = control, descent = "individual"))
     # full term subterm individual bad
     cx_ll <- c(-484.4242, -484.4243, -487.9913, -485.201)
-    control <- list(verbose = 2, step_max = 1.0, ncores = 1, maxiters = c(-1, 14))
+    control <- list(verbose = 2, step_max = 1.0, ncores = 2, maxiters = c(-1, 14))
     i_val <- 1
     for (des in c("full", "term", "subterm", "individual")) {
       expect_no_error(e0 <- CoxRun(cx_model, df, control = control, descent = des))

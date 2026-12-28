@@ -13,12 +13,12 @@ test_that("Logistic multioutcome", {
   keep_constant <- c(0, 0)
   #
   # testing for basic run errors and warnings
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   model <- logit(event0) ~ loglinear(CONST, dose, 0)
   res <- get_form(model, df)
   expect_no_error(LogisticRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control))
-  expect_no_error(LogisticRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, ncores = 1))
-  expect_warning(LogisticRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, ncores = 1, ncores = 1))
+  expect_no_error(LogisticRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, ncores = 2))
+  expect_warning(LogisticRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, ncores = 2, ncores = 2))
   expect_error(LogisticRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control, link = "bad"))
   expect_error(LogisticRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = "bad"))
   expect_error(LogisticRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control, bad = "wrong"))
@@ -27,7 +27,7 @@ test_that("Logistic multioutcome", {
   val <- e$LogLik ## -628.2178 -607.3623 -608.5099
   #
   # testing against general logistic
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2)
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2)
   e <- LogisticRun(res$model, df, a_n = a_n, keep_constant = keep_constant, control = control)
   ll_comp_1 <- e$LogLik ## -628.2261
   model <- logit(event1) ~ loglinear(CONST, dose, 0)
@@ -54,7 +54,7 @@ test_that("Logistic multioutcome extra checks", {
   #
   a_n <- c(0, 0)
   keep_constant <- c(0, 0)
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   model <- logit(event0) ~ loglinear(CONST, dose, 0)
   res <- get_form(model, df)
   #
@@ -79,7 +79,7 @@ test_that("Logistic multioutcome failures", {
   realization_columns <- "event0"
   #
   a_n <- c(0, 0)
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   #
   keep_constant <- c(1, 1)
   expect_error(LogisticRunMultiOut(logit(event0) ~ loglinear(CONST, dose, 0), df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control))
@@ -108,7 +108,7 @@ test_that("Logistic multioutcome repeated column", {
   #
   a_n <- c(-0.1, -0.2)
   keep_constant <- c(1, 0)
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   #
   # with gradient control
   realization_columns <- "event0"
@@ -135,7 +135,7 @@ test_that("Logistic multioutcome swapped columns", {
   #
   a_n <- c(0, 0)
   keep_constant <- c(1, 0)
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   #
   realization_columns <- c("event0", "event1")
   e0 <- LogisticRunMultiOut(logit(event0) ~ loglinear(CONST, dose, 0), df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control, gradient_control = list())
@@ -155,7 +155,7 @@ test_that("Logistic multioutcome model, single check", {
   #
   a_n <- c(-0.1, 0)
   keep_constant <- c(0, 0)
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 1, "halfmax" = 1, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 2, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 1, "halfmax" = 1, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 2, "ties" = "breslow")
   #
   e <- LogisticRunMultiOut(logit(event0) ~ loglinear(CONST, dose, 0), df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control, single = TRUE, observed_info = TRUE)
   expect_equal(e$LogLik, c(-676.5967, -673.9967, -674.1967), tolerance = 1e-4)
@@ -183,12 +183,12 @@ test_that("Poisson multioutcome", {
   keep_constant <- c(0, 0)
   #
   # testing for basic run errors and warnings
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   model <- pois(CONST, event0) ~ loglinear(CONST, dose, 0)
   res <- get_form(model, df)
   expect_no_error(PoisRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control))
-  expect_no_error(PoisRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, ncores = 1))
-  expect_warning(PoisRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, ncores = 1, ncores = 1))
+  expect_no_error(PoisRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, ncores = 2))
+  expect_warning(PoisRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, ncores = 2, ncores = 2))
   expect_error(PoisRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control, link = "bad"))
   expect_error(PoisRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = "bad"))
   expect_error(PoisRunMultiOut(res$model, df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control, bad = "wrong"))
@@ -197,7 +197,7 @@ test_that("Poisson multioutcome", {
   val <- e$LogLik ## -628.2178 -607.3623 -608.5099
   #
   # testing against general logistic
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2)
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiters" = c(1, 1), "halfmax" = 2)
   e <- PoisRun(res$model, df, a_n = a_n, keep_constant = keep_constant, control = control)
   ll_comp_1 <- e$LogLik ## -628.2261
   model <- pois(CONST, event1) ~ loglinear(CONST, dose, 0)
@@ -223,7 +223,7 @@ test_that("Poisson multioutcome failures", {
   realization_columns <- "event0"
   #
   a_n <- c(0, 0)
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   #
   keep_constant <- c(1, 1)
   expect_error(PoisRunMultiOut(pois(CONST, event0) ~ loglinear(CONST, dose, 0), df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control))
@@ -252,7 +252,7 @@ test_that("Poisson multioutcome repeated column", {
   #
   a_n <- c(-0.1, -0.2)
   keep_constant <- c(1, 0)
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   #
   # with gradient control
   realization_columns <- "event0"
@@ -279,7 +279,7 @@ test_that("Poisson multioutcome swapped columns", {
   #
   a_n <- c(0, 0)
   keep_constant <- c(1, 0)
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 10, "halfmax" = 2, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 0, "ties" = "breslow")
   #
   realization_columns <- c("event0", "event1")
   e0 <- PoisRunMultiOut(pois(CONST, event0) ~ loglinear(CONST, dose, 0), df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control, gradient_control = list())
@@ -300,7 +300,7 @@ test_that("Poisson multioutcome model, single check", {
   #
   a_n <- c(-0.1, 0)
   keep_constant <- c(0, 0)
-  control <- list("ncores" = 1, "lr" = 0.75, "maxiter" = 1, "halfmax" = 1, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 2, "ties" = "breslow")
+  control <- list("ncores" = 2, "lr" = 0.75, "maxiter" = 1, "halfmax" = 1, "epsilon" = 1e-6, "deriv_epsilon" = 1e-6, "step_max" = 1.0, "change_all" = TRUE, "thres_step_max" = 100.0, "verbose" = 2, "ties" = "breslow")
   #
   e <- PoisRunMultiOut(pois(CONST, event0) ~ loglinear(CONST, dose, 0), df, a_n = a_n, keep_constant = keep_constant, realization_columns = realization_columns, control = control, single = TRUE, observed_info = TRUE)
   expect_equal(e$LogLik, c(-937.0374, -934.4374, -934.6374), tolerance = 1e-4)

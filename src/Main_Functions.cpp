@@ -376,7 +376,7 @@ List LogLik_Cox_PH_Omnibus(IntegerVector& term_n, const StringVector& tform, Num
             }
             if (verbose >= 3) {
                 Rcout << "Iteration " << iteration << " LL: " << Ll[0] << " beta: ";
-                for (int ij = 1; ij < totalnum; ij++) {
+                for (int ij = 0; ij < totalnum; ij++) {
                     Rcout << beta_0[ij] << " ";
                 }
                 Rcout << " " << endl;
@@ -608,7 +608,7 @@ List LogLik_Cox_PH_Omnibus(IntegerVector& term_n, const StringVector& tform, Num
         Print_LL(reqrdnum, totalnum, beta_0, Ll, Lld, Lldd, verbose, model_bool);
         if (verbose >= 3) {
             Rcout << "Iteration " << iteration << " LL: " << Ll[0] << " beta: ";
-            for (int ij = 1; ij < totalnum; ij++) {
+            for (int ij = 0; ij < totalnum; ij++) {
                 Rcout << beta_0[ij] << " ";
             }
             Rcout << " " << endl;
@@ -1086,7 +1086,7 @@ List LogLik_Pois_Omnibus(const Ref<const MatrixXd>& PyrC, IntegerVector& term_n,
             }
             if (verbose >= 3) {
                 Rcout << "Iteration " << iteration << " LL: " << Ll[0] << " beta: ";
-                for (int ij = 1; ij < totalnum; ij++) {
+                for (int ij = 0; ij < totalnum; ij++) {
                     Rcout << beta_0[ij] << " ";
                 }
                 Rcout << " " << endl;
@@ -1310,7 +1310,7 @@ List LogLik_Pois_Omnibus(const Ref<const MatrixXd>& PyrC, IntegerVector& term_n,
         }
         if (verbose >= 3) {
             Rcout << "Iteration " << iteration << " LL: " << Ll[0] << " beta: ";
-            for (int ij = 1; ij < totalnum; ij++) {
+            for (int ij = 0; ij < totalnum; ij++) {
                 Rcout << beta_0[ij] << " ";
             }
             Rcout << " " << endl;
@@ -1881,7 +1881,7 @@ List LogLik_CaseCon_Omnibus(IntegerVector& term_n, const StringVector& tform, Nu
             }
             if (verbose >= 3) {
                 Rcout << "Iteration " << iteration << " LL: " << Ll[0] << " beta: ";
-                for (int ij = 1; ij < totalnum; ij++) {
+                for (int ij = 0; ij < totalnum; ij++) {
                     Rcout << beta_0[ij] << " ";
                 }
                 Rcout << " " << endl;
@@ -2229,7 +2229,7 @@ List LogLik_CaseCon_Omnibus(IntegerVector& term_n, const StringVector& tform, Nu
         }
         if (verbose >= 3) {
             Rcout << "Iteration " << iteration << " LL: " << Ll[0] << " beta: ";
-            for (int ij = 1; ij < totalnum; ij++) {
+            for (int ij = 0; ij < totalnum; ij++) {
                 Rcout << beta_0[ij] << " ";
             }
             Rcout << " " << endl;
@@ -2750,7 +2750,7 @@ List LogLik_Logist_Omnibus(const Ref<const MatrixXd>& CountEvent, IntegerVector&
             }
             if (verbose >= 3) {
                 Rcout << "Iteration " << iteration << " LL: " << Ll[0] << " beta: ";
-                for (int ij = 1; ij < totalnum; ij++) {
+                for (int ij = 0; ij < totalnum; ij++) {
                     Rcout << beta_0[ij] << " ";
                 }
                 Rcout << " " << endl;
@@ -3023,7 +3023,7 @@ List LogLik_Logist_Omnibus(const Ref<const MatrixXd>& CountEvent, IntegerVector&
         }
         if (verbose >= 3) {
             Rcout << "Iteration " << iteration << " LL: " << Ll[0] << " beta: ";
-            for (int ij = 1; ij < totalnum; ij++) {
+            for (int ij = 0; ij < totalnum; ij++) {
                 Rcout << beta_0[ij] << " ";
             }
             Rcout << " " << endl;
