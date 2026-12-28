@@ -251,4 +251,5 @@
 * AIC and BIC for Poisson models now based on Log-Likelihood instead of deviance. AIC will no longer match 32-bit Epicure, which uses deviance.
 * Fixed Cox and case-control log-likelihood errors when using multiple cores on Clang compiler.
 * Fixed bug in fixed parameter order changing the convergence status.
+* Fixed second derivatives when a dose subterm is listed before a log-linear subterm in the same term.
 
